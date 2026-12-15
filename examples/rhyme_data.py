@@ -31,6 +31,17 @@ class RhymeBatch(TypedDict):
     labels: Tensor
 
 
+class RhymeModel(nn.Module):
+    def __init__(self, dim: int = 8) -> None:
+        super().__init__()
+        self.char_embed = nn.Embedding(len(VOCAB), dim)
+
+    def forward(self, batch: RhymeBatch) -> Tensor:
+        character_ids = batch["ids"]
+        vectors = self.char_embed(character_ids)
+        return vectors
+
+
 def encode(word: str) -> list[int]:
     if not word or any(char not in VOCAB for char in word):
         raise ValueError("Expected a nonempty word containing only a-z")
@@ -62,9 +73,9 @@ def main() -> None:
     for name, tensor in batch.items():
         print(f"{name} {tuple(tensor.shape)}:\n{tensor}")
 
-    # These are trainable character vectors, before position or side information.
-    char_embed = nn.Embedding(len(VOCAB), 8)
-    x = char_embed(batch["ids"])
+    # The lookup is part of the model; ids from collation go into forward().
+    model = RhymeModel()
+    x = model(batch)
     print("Character lookup output:", tuple(x.shape))
     print("Transformer src_key_padding_mask:\n", ~batch["valid"])
 

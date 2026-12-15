@@ -12,7 +12,7 @@
   <main aria-label="Formulating a rhyme classifier">
     <section class="slide" id="task" aria-labelledby="task-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">01 / 11</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">01 / 14</span></p>
         <h1 id="task-title">Do these two words <em>rhyme?</em></h1>
         <div class="board rhyme-board">
           <p class="board-label">Binary classification <span>Two strings in · One label out</span></p>
@@ -33,7 +33,7 @@
 
     <section class="slide" id="vocabulary" aria-labelledby="vocabulary-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">02 / 11</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">02 / 14</span></p>
         <h2 id="vocabulary-title">Give each character <em>a fixed ID</em></h2>
         <div class="board rhyme-board">
           <p class="board-label">Vocabulary <span>26 legal entries · No special tokens</span></p>
@@ -56,7 +56,7 @@
 
     <section class="slide" id="vocabulary-code" aria-labelledby="vocabulary-code-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">03 / 11</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">03 / 14</span></p>
         <h2 id="vocabulary-code-title">Turn <em>“hug” into IDs</em> in Python</h2>
         <figure class="code-callouts">
           <figcaption>Build the vocabulary, then look up each letter</figcaption>
@@ -105,7 +105,7 @@ print(ids)  # [7, 20, 6]</code></pre>
 
     <section class="slide" id="embedding-init" aria-labelledby="embedding-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">04 / 11</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">04 / 14</span></p>
         <h2 id="embedding-title">An ID <em>selects a vector</em></h2>
         <div class="board rhyme-board">
           <p class="board-label">Two representations of <code>h</code> <span>Same ID: 7</span></p>
@@ -128,7 +128,7 @@ print(ids)  # [7, 20, 6]</code></pre>
 
     <section class="slide" id="embedding-weights" aria-labelledby="embedding-weights-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">05 / 11</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">05 / 14</span></p>
         <h2 id="embedding-weights-title">Random at first. <em>A lookup after that.</em></h2>
         <div class="board rhyme-board">
           <p class="board-label">Python REPL <span>26 rows × 8 coordinates</span></p>
@@ -154,7 +154,7 @@ print(ids)  # [7, 20, 6]</code></pre>
 
     <section class="slide" id="embedding-code" aria-labelledby="embedding-code-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">06 / 11</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">06 / 14</span></p>
         <h2 id="embedding-code-title">Look up <em>“hug” in PyTorch</em></h2>
         <figure class="code-callouts">
           <figcaption>Character IDs → trainable character vectors</figcaption>
@@ -197,7 +197,7 @@ char_embed = nn.Embedding(26, 8)</code></pre>
 
     <section class="slide" id="embedding-output" aria-labelledby="embedding-output-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">07 / 11</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">07 / 14</span></p>
         <h2 id="embedding-output-title">Inspect <em>each character vector</em></h2>
         <div class="board rhyme-board">
           <p class="board-label">Python REPL <span>Same illustrative lookup table as the previous slide</span></p>
@@ -225,7 +225,7 @@ char_embed = nn.Embedding(26, 8)</code></pre>
 
     <section class="slide" id="training-pairs" aria-labelledby="pairs-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">08 / 11</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">08 / 14</span></p>
         <h2 id="pairs-title">Each row is <em>two words and a label</em></h2>
         <div class="board rhyme-board">
           <p class="board-label">Toy dataset <span>Store spelling inputs and sound-based labels</span></p>
@@ -249,7 +249,7 @@ char_embed = nn.Embedding(26, 8)</code></pre>
 
     <section class="slide" id="batch-layout" aria-labelledby="batch-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">09 / 11</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">09 / 14</span></p>
         <h2 id="batch-title">Give each word <em>four character slots</em></h2>
         <div class="board rhyme-board">
           <p class="board-label">A batch of three pairs <span>Green: word 1 · Blue: word 2 · Gray: padding</span></p>
@@ -269,7 +269,7 @@ char_embed = nn.Embedding(26, 8)</code></pre>
 
     <section class="slide" id="side-and-valid" aria-labelledby="side-valid-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">10 / 11</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">10 / 14</span></p>
         <h2 id="side-valid-title">Tell the model <em>what each slot means</em></h2>
         <div class="board rhyme-board">
           <p class="board-label">Metadata for <code>cat / dog</code> <span>Position 4 always starts word 2</span></p>
@@ -300,7 +300,7 @@ char_embed = nn.Embedding(26, 8)</code></pre>
 
     <section class="slide" id="pytorch-batch" aria-labelledby="pytorch-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">11 / 11</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">11 / 14</span></p>
         <h2 id="pytorch-title">Hand-code <em>the training set</em></h2>
         <div class="board rhyme-board">
           <p class="board-label">Write down the examples <span>Each tuple: word 1 · word 2 · rhyme label</span></p>
@@ -332,6 +332,135 @@ char_embed = nn.Embedding(26, 8)</code></pre>
           <p class="rhyme-note" data-step="2" data-reveal="2" data-event="Connect the hand-written examples to the model inputs">That’s the training set and input tensors—no <code>DataLoader</code>, model, or loss yet. The same six pairs can later teach a contrastive model by treating a rhyming pair as a positive match and non-rhyming pairs as negatives.</p>
           <p class="rhyme-note">Run from the repository: <code>uv run --script examples/rhyme_data.py</code>. The repo’s <code>.python-version</code> matches its asdf <code>.tool-versions</code>; <code>uv</code> creates or reuses its cached environment automatically.</p>
         </div>
+      </div>
+    </section>
+
+    <section class="slide" id="module-skeleton" aria-labelledby="module-skeleton-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Build a model <span class="folio">12 / 14</span></p>
+        <h2 id="module-skeleton-title">Start with an <em><code>nn.Module</code></em></h2>
+        <figure class="code-callouts">
+          <figcaption>A model is a Python class with a forward pass</figcaption>
+          <div class="code-callout">
+            <div class="callout-code">
+              <pre><code>class RhymeModel(nn.Module):
+    def __init__(self):
+        super().__init__()
+        # We’ll add layers here.</code></pre>
+              <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="0" data-reveal="0"><use href="#rhyme-callout-loop"/></svg>
+            </div>
+            <div class="callout-note" data-step="0" data-reveal="0" data-event="Define a PyTorch model class">
+              <span class="callout-number" aria-hidden="true">1</span>
+              <div><strong>Inherit from <code>nn.Module</code></strong><p>This gives PyTorch a standard place to register the model’s layers and trainable parameters.</p></div>
+            </div>
+          </div>
+          <div class="code-callout">
+            <div class="callout-code">
+              <pre><code>    def forward(self, batch):
+        # Turn this batch into model output.
+        pass</code></pre>
+              <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="1" data-reveal="1"><use href="#rhyme-callout-loop"/></svg>
+            </div>
+            <div class="callout-note" data-step="1" data-reveal="1" data-event="Define how a batch will flow through the model">
+              <span class="callout-number" aria-hidden="true">2</span>
+              <div><strong><code>forward</code> defines the computation</strong><p>It says how inputs such as <code>batch["ids"]</code> become outputs. It is blank for now: <code>pass</code> is just a placeholder.</p></div>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="slide" id="autograd" aria-labelledby="autograd-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Build a model <span class="folio">13 / 14</span></p>
+        <h2 id="autograd-title">PyTorch can trace <em>the forward computation</em></h2>
+        <div class="board rhyme-board">
+          <p class="board-label">Same model skeleton <span>Still no layers or predictions yet</span></p>
+          <figure class="code-callouts autograd-code">
+            <figcaption>The same class, before adding any computation</figcaption>
+            <div class="code-callout">
+              <div class="callout-code">
+                <pre><code>class RhymeModel(nn.Module):
+    def __init__(self):
+        super().__init__()
+        # We’ll add layers here.
+
+    def forward(self, batch):
+        # Turn this batch into model output.
+        pass</code></pre>
+                <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="0" data-reveal="0"><use href="#rhyme-callout-loop"/></svg>
+              </div>
+              <div class="callout-note" data-step="0" data-reveal="0" data-event="Call the model to run forward and build an autograd graph">
+                <span class="callout-number" aria-hidden="true">1</span>
+                <div><strong>Calling <code>model(batch)</code> runs <code>forward</code></strong><p>Once we put differentiable operations here, autograd can track how the output depends on the model’s parameters.</p></div>
+              </div>
+            </div>
+          </figure>
+          <div class="autograd-flow" data-step="1" data-reveal="1" data-event="Trace a future training example through forward computation to parameter updates">
+            <div class="autograd-node"><strong>Training batch</strong><code>batch</code></div>
+            <span aria-hidden="true">→</span>
+            <div class="autograd-node"><strong><code>model(batch)</code></strong><small>calls forward</small></div>
+            <span aria-hidden="true">→</span>
+            <div class="autograd-node"><strong>Predictions</strong><small>later</small></div>
+            <span aria-hidden="true">→</span>
+            <div class="autograd-node future-node"><strong>Loss</strong><small>later</small></div>
+            <span aria-hidden="true">→</span>
+            <div class="autograd-node future-node"><strong>Gradients</strong><small>autograd</small></div>
+            <span aria-hidden="true">→</span>
+            <div class="autograd-node future-node"><strong>Updated weights</strong><small>optimizer</small></div>
+          </div>
+          <p class="rhyme-note" data-step="1" data-reveal="1"><strong>Autograd does not invent the model or labels.</strong> Once <code>forward</code> contains differentiable operations, PyTorch tracks them. Later, a loss can ask for gradients; an optimizer uses those gradients to update trainable weights.</p>
+          <p class="rhyme-note" data-step="2" data-reveal="2" data-event="Clarify that an empty forward method has nothing to differentiate"><code>pass</code> computes nothing, so this skeleton has no predictions and nothing to learn yet. We’re building one piece at a time.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="embedding-layer" aria-labelledby="embedding-layer-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Build a model <span class="folio">14 / 14</span></p>
+        <h2 id="embedding-layer-title">Give <em>each character</em> a vector</h2>
+        <figure class="code-callouts">
+          <figcaption>Put the embedding lookup inside the model</figcaption>
+          <div class="code-callout">
+            <div class="callout-code">
+              <pre><code>class RhymeModel(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.char_embed = nn.Embedding(len(VOCAB), 8)</code></pre>
+              <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="0" data-reveal="0"><use href="#rhyme-callout-loop"/></svg>
+            </div>
+            <div class="callout-note" data-step="0" data-reveal="0" data-event="Create the character embedding as a registered model layer">
+              <span class="callout-number" aria-hidden="true">1</span>
+              <div><strong><code>__init__</code> creates the layer</strong><p>The model owns a trainable table with 26 rows and 8 values per character.</p></div>
+            </div>
+          </div>
+          <div class="code-callout">
+            <div class="callout-code">
+              <pre><code>    def forward(self, batch):
+        character_ids = batch["ids"]
+        vectors = self.char_embed(character_ids)
+        return vectors</code></pre>
+              <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="1" data-reveal="1"><use href="#rhyme-callout-loop"/></svg>
+            </div>
+            <div class="callout-note" data-step="1" data-reveal="1" data-event="Look up one character vector per input ID">
+              <span class="callout-number" aria-hidden="true">2</span>
+              <div><strong><code>forward</code> runs the lookup</strong><p><code>collate_pairs</code> supplies integer IDs. The embedding layer turns each one into an 8-number vector.</p></div>
+            </div>
+          </div>
+          <div class="code-callout">
+            <div class="callout-code">
+              <pre><code>model = RhymeModel()
+vectors = model(batch)
+# vectors.shape: (6, 8, 8)</code></pre>
+              <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="2" data-reveal="2"><use href="#rhyme-callout-loop"/></svg>
+            </div>
+            <div class="callout-note" data-step="2" data-reveal="2" data-event="Produce a batch of per-character embeddings">
+              <span class="callout-number" aria-hidden="true">3</span>
+              <div><strong>IDs in, vectors out</strong><p>Six pairs × eight character slots × eight embedding features. This is not a rhyme prediction yet.</p></div>
+            </div>
+          </div>
+        </figure>
+        <p class="rhyme-note">For now, the model uses only <code>ids</code>. Position and word-side information, attention, a classifier, and a loss are still to come.</p>
       </div>
     </section>
   </main>

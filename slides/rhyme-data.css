@@ -56,6 +56,12 @@
   overflow: auto;
   font: 400 clamp(.72rem, 1.5vw, .9rem)/1.45 var(--mono);
 }
+.rhyme-board .rhyme-code pre > code {
+  display: block;
+  width: auto;
+  min-width: 0;
+  white-space: pre-wrap;
+}
 
 .rhyme-repl { margin-top: .7rem; padding: .55rem .75rem; }
 .rhyme-repl .repl-entry + .repl-entry { margin-top: .3rem; padding-top: .3rem; border-top: 1px solid #527164; }
@@ -98,6 +104,32 @@
 .rhyme-meta { margin-top: .65rem; border-top: 1px solid var(--sage-line); padding-top: .55rem; }
 .rhyme-meta .tag { color: var(--muted); }
 
+.autograd-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  margin-top: .9rem;
+}
+
+.autograd-node {
+  display: grid;
+  flex: 1 1 6.5rem;
+  gap: .2rem;
+  min-width: 0;
+  padding: .55rem;
+  border: 1px solid var(--sage-line);
+  border-radius: .5rem;
+  background: var(--card);
+  text-align: center;
+  line-height: 1.25;
+}
+
+.autograd-node small { color: var(--muted); }
+.autograd-flow > span { color: var(--accent); font: 500 1rem var(--mono); }
+.autograd-node.future-node { border-style: dashed; background: #f2f0e8; }
+
 .slide[data-motion] .rhyme-board [data-reveal][data-active-step] { animation: rhyme-in 280ms ease-out both; }
 @keyframes rhyme-in { from { opacity: .35; translate: 0 .2rem; } }
 
@@ -110,4 +142,6 @@
   .rhyme-card { padding: .55rem; }
   .rhyme-tensor { border-spacing: .12rem; }
   .rhyme-tensor :is(th, td) { padding-inline: .14rem; }
+  .autograd-flow { gap: .25rem; }
+  .autograd-node { flex-basis: 5rem; padding: .4rem .25rem; font-size: .84rem; }
 }
