@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Training an embedding model for search</title>
+  <link rel="stylesheet" href="slides.css">
+  <link rel="stylesheet" href="embedding-training.css">
+  <script src="deck.js" defer></script>
+</head>
+<body class="deck embedding-deck">
+  <main aria-label="Training an embedding model for search">
+    <section class="slide" id="search-failure" aria-labelledby="failure-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Embedding models / Training for search <span class="folio">01 / 09</span></p>
+        <h1 id="failure-title">The wrong <em>bass</em> comes first</h1>
+        <div class="board embedding-board">
+          <p class="board-label">Before fine-tuning <span>Toy example · Higher cosine is better</span></p>
+          <p class="search-query"><span class="tag">Query</span> <strong>bass strings</strong></p>
+          <ol class="search-results" data-step="0" data-event="Inspect the original ranking">
+            <li class="nonmatch">
+              <div><strong>Fishing line for catching bass</strong><p data-step="1" data-reveal="1">Not relevant · Same word, wrong sense</p></div>
+              <span class="score">0.65</span>
+            </li>
+            <li class="match">
+              <div><strong>Flatwound sets for electric bass</strong><p data-step="1" data-reveal="1">Relevant · Matches what the shopper wants</p></div>
+              <span class="score">0.30</span>
+            </li>
+          </ol>
+          <p class="lesson" data-step="1" data-reveal="1" data-event="Compare the ranking with relevance judgments">We want the relevant result to score higher, even when it doesn’t share every query word.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="contextual-tokens" aria-labelledby="context-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Embedding models / Training for search <span class="folio">02 / 09</span></p>
+        <h2 id="context-title">Attention puts each token <em>in context</em></h2>
+        <div class="board embedding-board">
+          <p class="board-label">Inside a Transformer encoder <span>One text at a time</span></p>
+          <div class="context-pairs">
+            <div class="embed-card">
+              <p class="token-text"><strong>bass</strong> <span>strings</span></p>
+              <p class="context-arrow" data-step="1" data-reveal="1" aria-hidden="true">↓</p>
+              <p class="context-vector" data-step="1" data-reveal="1">Vector for <strong>bass</strong> in a music context</p>
+            </div>
+            <div class="embed-card">
+              <p class="token-text"><strong>bass</strong> <span>fishing</span></p>
+              <p class="context-arrow" data-step="1" data-reveal="1" aria-hidden="true">↓</p>
+              <p class="context-vector" data-step="1" data-reveal="1">Vector for <strong>bass</strong> in a fishing context</p>
+            </div>
+          </div>
+          <div class="lesson-stack">
+            <p class="lesson" data-step="0" data-until="1" data-event="Spot the same token in two different inputs">Same token, different neighbors. What should its representation carry in each case?</p>
+            <p class="lesson" data-step="1" data-reveal="1" data-event="Reveal the two contextual token representations">Self-attention lets a token mix in information from other tokens in the same text. The two “bass” vectors can end up different. <a href="attention.html">See the attention forward pass ↗</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="pooling" aria-labelledby="pooling-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Embedding models / Training for search <span class="folio">03 / 09</span></p>
+        <h2 id="pooling-title">Make <em>one vector</em> per text</h2>
+        <div class="board embedding-board">
+          <p class="board-label">The embedding pipeline <span>Encode → Pool → Normalize</span></p>
+          <ol class="embed-flow">
+            <li class="embed-card" data-step="0" data-event="Start with the encoder’s two contextual token vectors">
+              <p class="tag">01 / Encode</p>
+              <p class="flow-title">Contextual token vectors</p>
+              <p class="vector-chip"><strong>bass</strong> vector</p>
+              <p class="vector-chip"><strong>strings</strong> vector</p>
+            </li>
+            <li class="embed-card" data-step="1" data-reveal="1" data-event="Average across real tokens">
+              <p class="tag">02 / Pool</p>
+              <p class="flow-title">Mean pooling</p>
+              <p>Average the token vectors coordinate by coordinate. Ignore padding.</p>
+            </li>
+            <li class="embed-card" data-step="2" data-reveal="2" data-event="Normalize to unit length">
+              <p class="tag">03 / Normalize</p>
+              <p class="flow-title">One text embedding</p>
+              <p class="vector-chip"><strong>bass strings</strong> vector</p>
+              <p>Rescale it to length 1.</p>
+            </li>
+          </ol>
+          <p class="lesson" data-step="2" data-reveal="2">A <strong>bi-encoder</strong> embeds the query and each document separately. Here they use the same encoder. With unit-length vectors, a dot product gives cosine similarity.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="training-examples" aria-labelledby="examples-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Embedding models / Training for search <span class="folio">04 / 09</span></p>
+        <h2 id="examples-title">Pack <em>two examples</em> into a batch</h2>
+        <div class="board embedding-board">
+          <p class="board-label">One training batch <span>2 queries · 4 documents</span></p>
+          <div class="batch-examples">
+            <article class="embed-card batch-example" data-step="0" data-event="Inspect the music query and its labeled positive and hard negative">
+              <h3><span class="tag">Q1</span> bass strings</h3>
+              <div class="batch-document match"><p class="tag">P1 · Positive</p><p>Flatwound sets for electric bass</p></div>
+              <div class="batch-document nonmatch"><p class="tag">H1 · Hard negative</p><p>Fishing line for catching bass</p></div>
+            </article>
+            <article class="embed-card batch-example" data-step="1" data-reveal="1" data-event="Add a second search example to the same batch">
+              <h3><span class="tag">Q2</span> quiet mechanical keyboard</h3>
+              <div class="batch-document match"><p class="tag">P2 · Positive</p><p>Mechanical keyboard with silent switches</p></div>
+              <div class="batch-document nonmatch"><p class="tag">H2 · Hard negative</p><p>Clicky mechanical keyboard with blue switches</p></div>
+            </article>
+          </div>
+          <p class="lesson" data-step="1" data-reveal="1">A hard negative is a plausible result you’ve judged nonrelevant. We’ll compare each query with all four documents, reusing the other query’s documents as <strong>in-batch negatives</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="encode-the-batch" aria-labelledby="encode-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Embedding models / Training for search <span class="folio">05 / 09</span></p>
+        <h2 id="encode-title">Run all six texts <em>through MiniLM</em></h2>
+        <div class="board embedding-board">
+          <p class="board-label">Starting checkpoint <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2">all-MiniLM-L6-v2 model card ↗</a></p>
+          <ol class="embed-flow">
+            <li class="embed-card" data-step="0" data-event="Tokenize and pad six separate texts">
+              <p class="tag">01 / Tokenize</p>
+              <p class="flow-title">Q1, Q2, P1, P2, H1, H2</p>
+              <p>Pad six separate token sequences to length <var>T</var>.</p>
+              <p class="vector-chip">6 × <var>T</var> token IDs</p>
+            </li>
+            <li class="embed-card" data-step="1" data-reveal="1" data-event="Run six shared Transformer layers with attention inside each text">
+              <p class="tag">02 / Encode</p>
+              <p class="flow-title">6 Transformer layers</p>
+              <p>Self-attention mixes tokens <em>within</em> each text. No tokens attend across texts.</p>
+              <p class="vector-chip">6 × <var>T</var> × 384</p>
+            </li>
+            <li class="embed-card" data-step="2" data-reveal="2" data-event="Pool and normalize each text, then split query and document vectors">
+              <p class="tag">03 / Pool + normalize</p>
+              <p class="flow-title">6 unit-length vectors</p>
+              <p>Mean-pool non-padding tokens, then split the vectors by role.</p>
+              <p class="vector-chip">Queries: 2 × 384</p>
+              <p class="vector-chip">Documents: 4 × 384</p>
+            </li>
+          </ol>
+          <p class="lesson" data-step="2" data-reveal="2">Every text uses the <strong>same trainable encoder</strong>. The checkpoint and dimensions are real; the batch and scores are illustrative, not outputs measured from MiniLM.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="score-matrix" aria-labelledby="scores-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Embedding models / Training for search <span class="folio">06 / 09</span></p>
+        <h2 id="scores-title">Score <em>every query against every document</em></h2>
+        <div class="board embedding-board">
+          <p class="board-label">All-pairs dot product <span>(2 × 384) · (384 × 4) → 2 × 4</span></p>
+          <p class="batch-key" data-step="0" data-event="Lay out the two query rows and four document columns">P1: strings · P2: silent keyboard · H1: fishing line · H2: clicky keyboard</p>
+          <table class="batch-matrix">
+            <caption>Cosine similarity · illustrative scores</caption>
+            <thead><tr><th scope="col">Query</th><th scope="col">P1</th><th scope="col">P2</th><th scope="col">H1</th><th scope="col">H2</th></tr></thead>
+            <tbody>
+              <tr>
+                <th scope="row">Q1</th><td class="match" data-step="2" data-reveal="2"><span class="visually-hidden">Target: </span>0.30</td><td data-step="2" data-reveal="2">0.05</td><td class="nonmatch" data-step="1" data-reveal="1">0.65</td><td data-step="2" data-reveal="2">0.00</td>
+              </tr>
+              <tr>
+                <th scope="row">Q2</th><td data-step="2" data-reveal="2">0.08</td><td class="match" data-step="2" data-reveal="2"><span class="visually-hidden">Target: </span>0.68</td><td data-step="2" data-reveal="2">0.02</td><td class="nonmatch" data-step="2" data-reveal="2">0.52</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="lesson-stack">
+            <p class="lesson" data-step="1" data-reveal="1" data-until="2" data-event="Fill one cell with the dot product of the bass query and fishing document">Take the dot product of Q1 and H1: multiply corresponding coordinates, then sum all 384 products. That’s one cell.</p>
+            <p class="lesson" data-step="2" data-reveal="2" data-event="Fill the matrix and identify the correct column in each row"><strong>Targets: Q1 → P1, Q2 → P2.</strong> P2 is positive for Q2 but a negative for Q1. In real batches, watch for <strong>false negatives</strong>: other documents that also answer the query.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="contrastive-loss" aria-labelledby="loss-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Embedding models / Training for search <span class="folio">07 / 09</span></p>
+        <h2 id="loss-title">Turn each row into <em>contrastive loss</em></h2>
+        <div class="board embedding-board">
+          <p class="board-label">Cross-entropy <span>One target document per query</span></p>
+          <table class="batch-matrix">
+            <caption>Follow Q1, then repeat for Q2 · Percentages rounded</caption>
+            <thead><tr><th scope="col">Step</th><th scope="col">P1</th><th scope="col">P2</th><th scope="col">H1</th><th scope="col">H2</th></tr></thead>
+            <tbody>
+              <tr data-step="0" data-event="Bring across the cosine scores for the first query"><th scope="row">Cosine</th><td class="match">0.30</td><td>0.05</td><td class="nonmatch">0.65</td><td>0.00</td></tr>
+              <tr data-step="1" data-reveal="1" data-event="Divide every cosine score by a temperature of 0.10"><th scope="row">Logits<br>÷ 0.10</th><td class="match">3.0</td><td>0.5</td><td class="nonmatch">6.5</td><td>0.0</td></tr>
+              <tr data-step="2" data-reveal="2" data-event="Apply softmax across the four candidates for this query"><th scope="row">Softmax</th><td class="match">2.92%</td><td>0.24%</td><td class="nonmatch">96.70%</td><td>0.15%</td></tr>
+              <tr data-step="3" data-reveal="3" data-event="Repeat the same transformation for the keyboard query"><th scope="row">Q2<br>softmax</th><td>0.21%</td><td class="match">82.94%</td><td>0.11%</td><td class="nonmatch">16.74%</td></tr>
+            </tbody>
+          </table>
+          <div class="lesson-stack">
+            <p class="lesson" data-step="1" data-reveal="1" data-until="2">Temperature controls how sharply softmax favors large scores. Here we choose 0.10 for the example.</p>
+            <p class="lesson" data-step="2" data-reveal="2">Softmax converts the row to shares by exponentiating the logits and dividing by their sum. The positive gets just 2.92%. These shares compare <strong>documents</strong>, not tokens.</p>
+          </div>
+          <div class="loss-strip batch-loss" data-step="4" data-reveal="4" data-event="Take the negative log of each target share and average the two losses">
+            <p><strong>Q1 · P1</strong> <code>−ln(0.0292) ≈ 3.53</code></p>
+            <p><strong>Q2 · P2</strong> <code>−ln(0.8294) ≈ 0.19</code></p>
+            <p><strong>Batch mean</strong> <code>(3.53 + 0.19) / 2 ≈ 1.86</code></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="update-encoder" aria-labelledby="update-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Embedding models / Training for search <span class="folio">08 / 09</span></p>
+        <h2 id="update-title">Send the training signal <em>back to attention</em></h2>
+        <div class="board embedding-board">
+          <p class="board-label">One optimizer step <span>Batch loss ≈ 1.86</span></p>
+          <ol class="embed-flow">
+            <li class="embed-card" data-step="0" data-event="Start backpropagation at the retrieval loss">
+              <p class="tag">01 / Loss</p>
+              <p class="flow-title">Which scores should move?</p>
+              <p>For Q1, the strongest signals say to raise P1 and lower H1.</p>
+            </li>
+            <li class="embed-card" data-step="1" data-reveal="1" data-event="Backpropagate through similarity, normalization, and pooling">
+              <p class="tag">02 / Gradients</p>
+              <p class="flow-title">Trace the signal backward</p>
+              <p>Back through both sets of embeddings: dot products → normalization → pooling → MiniLM.</p>
+            </li>
+            <li class="embed-card" data-step="2" data-reveal="2" data-event="Update trainable encoder parameters and repeat">
+              <p class="tag">03 / Update</p>
+              <p class="flow-title">Take an optimizer step</p>
+              <p>Change trainable weights, including <code>W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub></code> if they’re unfrozen. Repeat on many examples.</p>
+            </li>
+          </ol>
+          <p class="lesson" data-step="2" data-reveal="2"><strong>Attention is not the objective.</strong> We label documents, not token pairs. Attention learns indirectly because changing it changes the document scores.</p>
+          <p class="score-change" data-step="3" data-reveal="3" data-event="Show an illustrative ranking after fine-tuning">
+            <span class="tag">After fine-tuning · Toy scores</span>
+            <span class="match">Music result <strong>0.77</strong></span>
+            <span class="nonmatch">Fishing result <strong>0.28</strong></span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="serve-and-evaluate" aria-labelledby="serve-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Embedding models / Training for search <span class="folio">09 / 09</span></p>
+        <h2 id="serve-title">Index once. <em>Encode each query.</em></h2>
+        <div class="board embedding-board">
+          <p class="board-label">Retrieval with the trained encoder <span>No query–document attention at search time</span></p>
+          <div class="context-pairs serving">
+            <div class="embed-card" data-step="0" data-event="Encode the corpus offline and build the vector index">
+              <p class="tag">Offline</p>
+              <p class="flow-title">Documents → encoder → vector index</p>
+              <p>Re-embed the corpus when you switch to the fine-tuned model.</p>
+            </div>
+            <div class="embed-card" data-step="1" data-reveal="1" data-event="Encode only the query online and find nearby document vectors">
+              <p class="tag">Online</p>
+              <p class="flow-title">Query → same encoder → nearest neighbors</p>
+              <p>“bass strings” only needs one encoder pass.</p>
+            </div>
+          </div>
+          <p class="lesson" data-step="2" data-reveal="2" data-event="Evaluate on queries the model did not train on"><strong>Did retrieval improve?</strong> Compare with the original model on held-out queries. Use Recall@K: what fraction of judged relevant documents did the top K retrieve?</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

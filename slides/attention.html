@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="slides.css">
   <link rel="stylesheet" href="attention.css">
   <script src="deck.js" defer></script>
+  <script src="attention.js" defer></script>
 </head>
 <body class="deck attention-deck">
   <main aria-label="Self-attention: the forward pass">
@@ -33,7 +34,7 @@
               </table>
             </div>
             <ol class="attention-steps">
-              <li data-step="0"><strong>Three tokens in order</strong><p>Each word is one token in this toy example.</p></li>
+              <li data-step="0"><strong>Three tokens in order</strong><p>Each word is one token in this toy example. For a character-level task, see <a href="rhyme-data.html">Do these two words rhyme?</a></p></li>
               <li data-step="1" data-reveal="1" data-event="Stack one input vector per token">
                 <strong>Three rows, two features</strong><p>Row 3 is the input vector for “mice.” The columns are vector coordinates, not words. The numbers are made up; we start after embedding the tokens.</p>
               </li>
@@ -50,8 +51,9 @@
         <div class="board attention-board">
           <p class="board-label">Three learned projections <span>One shared input</span></p>
           <div class="attention-layout">
+            <div data-product-inspector>
             <div class="projection-stack">
-              <div class="matrix-flow projection-flow" data-step="0 1" data-until="2" data-event="Start with the input and the query weights">
+              <div class="matrix-flow projection-flow" data-matrix-product data-step="0 1" data-until="2" data-event="Start with the input and the query weights">
                 <table class="matrix">
                   <caption><strong>X</strong> <small>3 × 2</small></caption>
                   <tbody><tr><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td></tr><tr data-step="1"><td>1</td><td>1</td></tr></tbody>
@@ -67,7 +69,7 @@
                   <tbody><tr><td>2</td><td>0</td></tr><tr><td>0</td><td>1</td></tr><tr data-step="1"><td>2</td><td>1</td></tr></tbody>
                 </table>
               </div>
-              <div class="matrix-flow projection-flow" data-step="2" data-reveal="2" data-until="3">
+              <div class="matrix-flow projection-flow" data-matrix-product data-step="2" data-reveal="2" data-until="3">
                 <table class="matrix">
                   <caption><strong>X</strong> <small>3 × 2</small></caption>
                   <tbody><tr><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td></tr><tr data-step="2"><td>1</td><td>1</td></tr></tbody>
@@ -83,7 +85,7 @@
                   <tbody><tr><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td></tr><tr data-step="2"><td>1</td><td>1</td></tr></tbody>
                 </table>
               </div>
-              <div class="matrix-flow projection-flow" data-step="3" data-reveal="3">
+              <div class="matrix-flow projection-flow" data-matrix-product data-step="3" data-reveal="3">
                 <table class="matrix">
                   <caption><strong>X</strong> <small>3 × 2</small></caption>
                   <tbody><tr><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td></tr><tr data-step="3"><td>1</td><td>1</td></tr></tbody>
@@ -99,6 +101,7 @@
                   <tbody><tr><td>1</td><td>2</td></tr><tr><td>2</td><td>0</td></tr><tr data-step="3"><td>3</td><td>2</td></tr></tbody>
                 </table>
               </div>
+            </div>
             </div>
             <ol class="attention-steps">
               <li data-step="0"><strong>Same tokens, different weights</strong><p>The model learns three weight matrices during training. Here we use fixed toy weights and omit biases.</p></li>
@@ -118,7 +121,8 @@
         <div class="board attention-board">
           <p class="board-label">Dot products <span>S = QKᵀ</span></p>
           <div class="attention-layout">
-            <div class="matrix-flow" data-step="0" data-event="Transpose the key matrix so each token key is a column">
+            <div data-product-inspector>
+            <div class="matrix-flow" data-matrix-product data-step="0" data-event="Transpose the key matrix so each token key is a column">
               <table class="matrix query">
                 <caption><strong>Q</strong> <small>3 × 2</small></caption>
                 <tbody><tr data-step="1"><td>2</td><td>0</td></tr><tr><td>0</td><td>1</td></tr><tr><td>2</td><td>1</td></tr></tbody>
@@ -129,7 +133,7 @@
                 <tbody><tr><td>0</td><td data-step="1">1</td><td>1</td></tr><tr><td>1</td><td data-step="1">0</td><td>1</td></tr></tbody>
               </table>
               <span class="matrix-op" aria-label="equals">=</span>
-              <table class="matrix">
+              <table class="matrix" data-attention-scores>
                 <caption><strong>S</strong> <small>3 × 3</small></caption>
                 <tbody>
                   <tr><td data-step="2" data-reveal="2">0</td><td data-step="1" data-reveal="1">2</td><td data-step="2" data-reveal="2">2</td></tr>
@@ -137,6 +141,7 @@
                   <tr data-step="2" data-reveal="2"><td>1</td><td>2</td><td>3</td></tr>
                 </tbody>
               </table>
+            </div>
             </div>
             <ol class="attention-steps">
               <li data-step="0"><strong>One query per row, one key per column</strong><p>Transposing K turns its token rows into columns. Both axes of S follow the order “cats,” “chase,” “mice.”</p></li>
@@ -193,8 +198,9 @@
         <div class="board attention-board">
           <p class="board-label">The output of one attention head <span>O = AV</span></p>
           <div class="attention-layout">
-            <div class="matrix-flow decimal-flow" data-step="0" data-event="Pair the attention weights with the original value vectors">
-              <table class="matrix weights">
+            <div data-product-inspector>
+            <div class="matrix-flow decimal-flow" data-matrix-product data-step="0" data-event="Pair the attention weights with the original value vectors">
+              <table class="matrix weights" data-product-softmax>
                 <caption><strong>A</strong> <small>3 × 3</small></caption>
                 <tbody><tr><td>0.108</td><td>0.446</td><td>0.446</td></tr><tr><td>0.401</td><td>0.198</td><td>0.401</td></tr><tr data-step="1"><td>0.140</td><td>0.284</td><td>0.576</td></tr></tbody>
               </table>
@@ -212,6 +218,7 @@
                   <tr data-step="1" data-reveal="1"><td>2.436</td><td>1.432</td></tr>
                 </tbody>
               </table>
+            </div>
             </div>
             <ol class="attention-steps">
               <li data-step="0"><strong>Use A to decide how much of V to take</strong><p>For each query token, pair its three weights with the values for “cats,” “chase,” and “mice.”</p></li>

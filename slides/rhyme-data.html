@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Do these two words rhyme? · Data and vocabulary</title>
+  <link rel="stylesheet" href="slides.css">
+  <link rel="stylesheet" href="rhyme-data.css">
+  <script src="deck.js" defer></script>
+</head>
+<body class="deck rhyme-deck">
+  <main aria-label="Formulating a rhyme classifier">
+    <section class="slide" id="task" aria-labelledby="task-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">01 / 09</span></p>
+        <h1 id="task-title">Do these two words <em>rhyme?</em></h1>
+        <div class="board rhyme-board">
+          <p class="board-label">Binary classification <span>Two strings in · One label out</span></p>
+          <div class="rhyme-pairs">
+            <div class="rhyme-card" data-step="0" data-event="Start with two words and a rhyme label">
+              <p class="pair-words"><code>hug</code> <code>bug</code> <span aria-hidden="true">→</span> <strong class="rhyme-label positive">1</strong></p>
+              <p>Same ending sound: rhymes.</p>
+            </div>
+            <div class="rhyme-card" data-step="1" data-reveal="1" data-event="Change the first word to see a non-rhyme">
+              <p class="pair-words"><code>bag</code> <code>hug</code> <span aria-hidden="true">→</span> <strong class="rhyme-label negative">0</strong></p>
+              <p>Same last letter, different vowel sound.</p>
+            </div>
+          </div>
+          <p class="rhyme-note" data-step="1" data-reveal="1">We work with written English words and assume one pronunciation per word in a chosen dialect. The label is about <strong>sound</strong>: from the last stressed vowel to the end. The model only sees spelling.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="vocabulary" aria-labelledby="vocabulary-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">02 / 09</span></p>
+        <h2 id="vocabulary-title">Give each character <em>a fixed ID</em></h2>
+        <div class="board rhyme-board">
+          <p class="board-label">Vocabulary <span>26 legal entries · No special tokens</span></p>
+          <dl class="alphabet" data-step="0" data-event="Assign IDs to all lowercase ASCII characters">
+            <div><dt>a</dt><dd>0</dd></div><div><dt>b</dt><dd>1</dd></div><div><dt>c</dt><dd>2</dd></div>
+            <div><dt>d</dt><dd>3</dd></div><div><dt>e</dt><dd>4</dd></div><div><dt>f</dt><dd>5</dd></div>
+            <div data-step="1"><dt>g</dt><dd>6</dd></div><div data-step="1"><dt>h</dt><dd>7</dd></div><div><dt>i</dt><dd>8</dd></div>
+            <div><dt>j</dt><dd>9</dd></div><div><dt>k</dt><dd>10</dd></div><div><dt>l</dt><dd>11</dd></div>
+            <div><dt>m</dt><dd>12</dd></div><div><dt>n</dt><dd>13</dd></div><div><dt>o</dt><dd>14</dd></div>
+            <div><dt>p</dt><dd>15</dd></div><div><dt>q</dt><dd>16</dd></div><div><dt>r</dt><dd>17</dd></div>
+            <div><dt>s</dt><dd>18</dd></div><div><dt>t</dt><dd>19</dd></div><div data-step="1"><dt>u</dt><dd>20</dd></div>
+            <div><dt>v</dt><dd>21</dd></div><div><dt>w</dt><dd>22</dd></div><div><dt>x</dt><dd>23</dd></div>
+            <div><dt>y</dt><dd>24</dd></div><div><dt>z</dt><dd>25</dd></div>
+          </dl>
+          <p class="rhyme-note" data-step="1" data-reveal="1" data-event="Look up the three IDs in hug"><code>h → 7, u → 20, g → 6</code></p>
+          <p class="rhyme-note" data-step="1" data-reveal="1">IDs are lookup keys, not measurements. Reject empty strings and characters outside <code>a–z</code> rather than adding an unknown token.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="vocabulary-code" aria-labelledby="vocabulary-code-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">03 / 09</span></p>
+        <h2 id="vocabulary-code-title">Turn <em>“hug” into IDs</em> in Python</h2>
+        <figure class="code-callouts">
+          <figcaption>Build the vocabulary, then look up each letter</figcaption>
+          <div class="code-callout">
+            <div class="callout-code">
+              <pre><code>from string import ascii_lowercase</code></pre>
+              <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="0" data-reveal="0">
+                <path id="rhyme-callout-loop" d="M14 2 C96 1 201 3 283 2 C294 2 298 5 298 11 L298 89 C298 95 293 98 281 98 C198 97 102 99 15 98 C6 98 2 95 2 89 L2 11 C2 5 6 2 14 2Z" vector-effect="non-scaling-stroke"/>
+              </svg>
+            </div>
+            <div class="callout-note" data-step="0" data-reveal="0" data-event="Load the 26 legal characters">
+              <span class="callout-number" aria-hidden="true">1</span>
+              <div><strong>Start with the alphabet</strong><p>Python gives us <code>"abcdefghijklmnopqrstuvwxyz"</code> in order. These are the only characters we accept.</p></div>
+            </div>
+          </div>
+          <div class="code-callout">
+            <div class="callout-code">
+              <pre><code>pairs = enumerate(ascii_lowercase)
+vocab = {}
+for index, letter in pairs:
+    vocab[letter] = index</code></pre>
+              <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="1" data-reveal="1"><use href="#rhyme-callout-loop"/></svg>
+            </div>
+            <div class="callout-note" data-step="1" data-reveal="1" data-event="Assign each letter its zero-based index">
+              <span class="callout-number" aria-hidden="true">2</span>
+              <div><strong>Store the letter-to-ID mapping</strong><p><code>enumerate</code> counts from zero. The dictionary stores <code>a → 0</code>, <code>b → 1</code>, through <code>z → 25</code>.</p></div>
+            </div>
+          </div>
+          <div class="code-callout">
+            <div class="callout-code">
+              <pre><code>ids = []
+for letter in "hug":
+    ids.append(vocab[letter])
+
+print(ids)  # [7, 20, 6]</code></pre>
+              <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="2" data-reveal="2"><use href="#rhyme-callout-loop"/></svg>
+            </div>
+            <div class="callout-note" data-step="2" data-reveal="2" data-event="Look up h, u, and g in order">
+              <span class="callout-number" aria-hidden="true">3</span>
+              <div><strong>Look up each letter in order</strong><p>Append one ID per character: <code>h → 7</code>, <code>u → 20</code>, <code>g → 6</code>. The letter order stays intact.</p></div>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="slide" id="embedding-init" aria-labelledby="embedding-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">04 / 09</span></p>
+        <h2 id="embedding-title">An ID <em>selects a vector</em></h2>
+        <div class="board rhyme-board">
+          <p class="board-label">Two representations of <code>h</code> <span>Same ID: 7</span></p>
+          <div class="rhyme-pairs">
+            <div class="rhyme-card" data-step="0" data-event="Show the fixed one-hot representation for h">
+              <p class="tag">One-hot · 26 coordinates</p>
+              <p class="vector-example"><code>[0, …, <strong>1</strong>, …, 0]</code></p>
+              <p>Only index 7 is on. This fixed vector says which letter it is, not what it sounds like.</p>
+            </div>
+            <div class="rhyme-card" data-step="1" data-reveal="1" data-event="Reveal the trainable lookup row for h">
+              <p class="tag">Embedding lookup · 8 coordinates</p>
+              <p class="vector-example"><code>[0.24, −0.71, …, 0.38]</code></p>
+              <p>Read row 7 of a <strong>26 × 8</strong> table. These illustrative values start random and can change during training.</p>
+            </div>
+          </div>
+          <p class="rhyme-note" data-step="1" data-reveal="1">We’ll use the lookup. Multiplying a one-hot vector by the same table would pick the same row; PyTorch can look it up directly.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="embedding-weights" aria-labelledby="embedding-weights-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">05 / 09</span></p>
+        <h2 id="embedding-weights-title">Random at first. <em>A lookup after that.</em></h2>
+        <div class="board rhyme-board">
+          <p class="board-label">Python REPL <span>26 rows × 8 coordinates</span></p>
+          <div class="terminal rhyme-code">
+            <pre><code>&gt;&gt;&gt; nn.Embedding(26, 8)</code></pre>
+          </div>
+          <table class="rhyme-table embedding-weights-table">
+            <caption>Rows from <code>char_embed.weight</code> · illustrative values</caption>
+            <thead><tr><th scope="col">Row ID</th><th scope="col">Letter</th><th scope="col">Coord. 1</th><th scope="col">Coord. 2</th><th scope="col">…</th><th scope="col">Coord. 8</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">0</th><td>a</td><td>0.51</td><td>−0.28</td><td>…</td><td>1.04</td></tr>
+              <tr><th scope="row">…<span class="visually-hidden"> Rows 1 through 5 omitted</span></th><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+              <tr><th scope="row">6</th><td>g</td><td>−1.12</td><td>0.45</td><td>…</td><td>0.09</td></tr>
+              <tr data-step="1"><th scope="row">7</th><td>h</td><td>0.24</td><td>−0.71</td><td>…</td><td>0.38</td></tr>
+              <tr><th scope="row">…<span class="visually-hidden"> Rows 8 through 24 omitted</span></th><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+              <tr><th scope="row">25</th><td>z</td><td>−0.36</td><td>0.98</td><td>…</td><td>−0.14</td></tr>
+            </tbody>
+          </table>
+          <p class="rhyme-note" data-step="0" data-event="Initialize each coordinate randomly when the layer is created"><strong>When you create the layer:</strong> PyTorch fills the trainable table with random values from a standard normal distribution (mean 0, standard deviation 1). The numbers don’t encode rhyme or letter similarity yet.</p>
+          <p class="rhyme-note" data-step="1" data-reveal="1" data-event="Read the stored row for h without drawing new random values"><strong>When you pass in an ID:</strong> ID <code>7</code> reads the stored row for <code>h</code>. Two occurrences of <code>h</code> get the same starting vector. A lookup doesn’t draw fresh random numbers.</p>
+          <p class="rhyme-note" data-step="2" data-reveal="2" data-event="Distinguish a lookup from a training update"><strong>When you train:</strong> the optimizer can change the stored numbers. Later lookups read the updated row, but <code>h</code> still has ID <code>7</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="embedding-code" aria-labelledby="embedding-code-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">06 / 09</span></p>
+        <h2 id="embedding-code-title">Look up <em>“hug” in PyTorch</em></h2>
+        <figure class="code-callouts">
+          <figcaption>Character IDs → trainable character vectors</figcaption>
+          <div class="code-callout">
+            <div class="callout-code">
+              <pre><code>import torch
+from torch import nn
+
+char_embed = nn.Embedding(26, 8)</code></pre>
+              <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="0" data-reveal="0"><use href="#rhyme-callout-loop"/></svg>
+            </div>
+            <div class="callout-note" data-step="0" data-reveal="0" data-event="Initialize the trainable character lookup table">
+              <span class="callout-number" aria-hidden="true">1</span>
+              <div><strong>Create the table</strong><p>One row per letter, eight numbers per row. PyTorch initializes the numbers randomly; the rows stay indexed by the fixed letter IDs.</p></div>
+            </div>
+          </div>
+          <div class="code-callout">
+            <div class="callout-code">
+              <pre><code>ids = torch.tensor([7, 20, 6])</code></pre>
+              <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="1" data-reveal="1"><use href="#rhyme-callout-loop"/></svg>
+            </div>
+            <div class="callout-note" data-step="1" data-reveal="1" data-event="Put the three IDs for hug in a tensor">
+              <span class="callout-number" aria-hidden="true">2</span>
+              <div><strong>Pass IDs, not one-hot vectors</strong><p>These three integers stand for <code>h</code>, <code>u</code>, and <code>g</code>. They tell PyTorch which rows to read, in which order.</p></div>
+            </div>
+          </div>
+          <div class="code-callout">
+            <div class="callout-code">
+              <pre><code>vectors = char_embed(ids)
+print(vectors.shape)
+# torch.Size([3, 8])</code></pre>
+              <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="2" data-reveal="2"><use href="#rhyme-callout-loop"/></svg>
+            </div>
+            <div class="callout-note" data-step="2" data-reveal="2" data-event="Read rows 7, 20, and 6 and check the output shape">
+              <span class="callout-number" aria-hidden="true">3</span>
+              <div><strong>Read three rows</strong><p>The result has shape <code>(3, 8)</code>: one eight-number vector for each of the three characters. The table itself is still <code>26 × 8</code>.</p></div>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="slide" id="training-pairs" aria-labelledby="pairs-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">07 / 09</span></p>
+        <h2 id="pairs-title">Each row is <em>two words and a label</em></h2>
+        <div class="board rhyme-board">
+          <p class="board-label">Toy dataset <span>Store spelling inputs and sound-based labels</span></p>
+          <table class="rhyme-table">
+            <caption class="visually-hidden">Example labeled rhyme pairs</caption>
+            <thead><tr><th scope="col">First word</th><th scope="col">Second word</th><th scope="col">Label</th></tr></thead>
+            <tbody>
+              <tr data-step="0" data-event="Inspect three labeled training tuples"><td>hug</td><td>bug</td><td class="positive">1</td></tr>
+              <tr><td>bag</td><td>hug</td><td class="negative">0</td></tr>
+              <tr><td>day</td><td>play</td><td class="positive">1</td></tr>
+              <tr data-step="1" data-reveal="1" data-event="Add a tricky negative and a tricky positive"><td>love</td><td>move</td><td class="negative">0</td></tr>
+              <tr data-step="1" data-reveal="1"><td>blue</td><td>through</td><td class="positive">1</td></tr>
+            </tbody>
+          </table>
+          <p class="rhyme-note" data-step="1" data-reveal="1">Include pairs that defeat an “ends with” rule. For a larger dataset, label from a pronunciation dictionary or human judgments, not from spelling.</p>
+          <p class="rhyme-note" data-step="2" data-reveal="2" data-event="Plan a split that tests on unseen words"><strong>Hold out whole words.</strong> Split the word list first, then form pairs within each split. Keep swapped pairs together: <code>(hug, bug)</code> and <code>(bug, hug)</code> have the same label.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="batch-layout" aria-labelledby="batch-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">08 / 09</span></p>
+        <h2 id="batch-title">Pack variable lengths <em>into a batch</em></h2>
+        <div class="board rhyme-board">
+          <p class="board-label">A batch of three pairs <span>Green: first word · Blue: second word · Gray: padding</span></p>
+          <table class="rhyme-tensor">
+            <caption class="visually-hidden">Character IDs, packed by pair</caption>
+            <tbody>
+              <tr data-step="0" data-event="Pack the two strings into one sequence per pair"><th scope="row">hug / bug</th><td>7</td><td>20</td><td>6</td><td class="second">1</td><td class="second">20</td><td class="second">6</td><td class="pad" data-step="1" data-reveal="1">0</td></tr>
+              <tr><th scope="row">bag / hug</th><td>1</td><td>0</td><td>6</td><td class="second">7</td><td class="second">20</td><td class="second">6</td><td class="pad" data-step="1" data-reveal="1">0</td></tr>
+              <tr><th scope="row">day / play</th><td>3</td><td>0</td><td>24</td><td class="second">15</td><td class="second">11</td><td class="second">0</td><td class="second">24</td></tr>
+            </tbody>
+          </table>
+          <p class="rhyme-note" data-step="1" data-reveal="1" data-event="Fill shorter rows to the longest length in the batch">The longest pair has 7 characters. Shorter rows use <code>0</code> as a filler. Is that last zero an <code>a</code>? The ID alone can’t tell you.</p>
+          <div class="rhyme-meta" data-step="2" data-reveal="2" data-event="Use side IDs for the boundary and a validity mask for padding">
+            <p class="tag">Metadata for the middle row · bag / hug</p>
+            <table class="rhyme-tensor">
+              <caption class="visually-hidden">Side and validity metadata for bag and hug</caption>
+              <tbody>
+                <tr><th scope="row">side</th><td>0</td><td>0</td><td>0</td><td class="second">1</td><td class="second">1</td><td class="second">1</td><td class="pad">0</td></tr>
+                <tr><th scope="row">valid</th><td>1</td><td>1</td><td>1</td><td class="second">1</td><td class="second">1</td><td class="second">1</td><td class="pad">0</td></tr>
+              </tbody>
+            </table>
+            <p class="rhyme-note">The first zero in the character IDs is a real <code>a</code>. The last zero is masked out. Don’t set <code>padding_idx=0</code> on the embedding: that would also freeze the row for real <code>a</code>s.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="pytorch-batch" aria-labelledby="pytorch-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">09 / 09</span></p>
+        <h2 id="pytorch-title">Hand PyTorch <em>one batch</em></h2>
+        <div class="board rhyme-board">
+          <p class="board-label">Dataset → DataLoader → tensors <span>Batch-first layout</span></p>
+          <div class="terminal rhyme-code" data-step="0" data-event="Load the toy training pairs with a custom collation function">
+            <pre><code>loader = DataLoader(
+    EXAMPLES, batch_size=3, shuffle=False,
+    collate_fn=collate_pairs,
+)
+batch = next(iter(loader))</code></pre>
+          </div>
+          <div class="rhyme-pairs">
+            <div class="rhyme-card" data-step="1" data-reveal="1" data-event="Inspect the input tensors and label vector">
+              <p class="tag">Inputs</p>
+              <p><code>ids</code> and <code>side</code>: <strong>3 × 7</strong>, integer<br><code>valid</code>: <strong>3 × 7</strong>, boolean</p>
+            </div>
+            <div class="rhyme-card" data-step="1" data-reveal="1">
+              <p class="tag">Targets</p>
+              <p><code>labels = [1, 0, 1]</code><br>One integer class ID per pair.</p>
+            </div>
+          </div>
+          <p class="rhyme-note" data-step="2" data-reveal="2" data-event="Connect the batch to the next unit on attention">Next, add position and side information to the character vectors, then let <a href="attention.html">self-attention</a> compare letters across both words. In PyTorch’s Transformer, <code>~batch["valid"]</code> is the key padding mask: <code>True</code> marks keys to ignore.</p>
+          <p class="rhyme-note">Run from the repository: <code>uv run --script examples/rhyme_data.py</code>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
