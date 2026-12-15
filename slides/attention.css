@@ -125,7 +125,18 @@
   .attention-deck .slide .attention-board { padding: .65rem; }
   .matrix-flow { gap: .2rem; }
   .matrix-op { font-size: .95rem; }
+  .matrix-flow .matrix td { min-width: 1.65em; padding-inline: .16em; }
   .decimal-flow .matrix { font-size: .72rem; border-spacing: .09rem; }
-  .decimal-flow .matrix td { padding-inline: .16em; }
   .decimal-flow .matrix caption small { font-size: .62rem; }
+}
+
+@media (max-width: 25rem) {
+  .weight-flow {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    justify-items: center;
+  }
+
+  .weight-flow .normalize-arrow { grid-column: 1 / -1; rotate: 90deg; }
+  .weight-flow .weights { grid-column: 1 / -1; }
 }

@@ -155,7 +155,7 @@
         <div class="board attention-board">
           <p class="board-label">Scale, then normalize <span>A = softmax(S / √d<sub>k</sub>)</span></p>
           <div class="attention-layout">
-            <div class="matrix-flow decimal-flow" data-step="0" data-event="Start with the raw scores">
+            <div class="matrix-flow decimal-flow weight-flow" data-step="0" data-event="Start with the raw scores">
               <table class="matrix" data-step="1">
                 <caption><strong>S</strong> <small>Raw</small></caption>
                 <tbody><tr><td>0</td><td>2</td><td>2</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>2</td><td>3</td></tr></tbody>
@@ -165,7 +165,7 @@
                 <caption><strong>S / √2</strong> <small>Scaled</small></caption>
                 <tbody><tr><td>0.000</td><td>1.414</td><td>1.414</td></tr><tr><td>0.707</td><td>0.000</td><td>0.707</td></tr><tr data-step="2"><td>0.707</td><td>1.414</td><td>2.121</td></tr></tbody>
               </table>
-              <span class="matrix-op" aria-hidden="true" data-reveal="2">→</span>
+              <span class="matrix-op normalize-arrow" aria-hidden="true" data-reveal="2">→</span>
               <table class="matrix weights" data-step="2 3" data-reveal="2">
                 <caption><strong>A</strong> <small>Row softmax</small></caption>
                 <tbody>
