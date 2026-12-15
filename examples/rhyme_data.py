@@ -9,16 +9,18 @@ from typing import TypedDict
 
 import torch
 from torch import Tensor, nn
-from torch.utils.data import DataLoader
 
 VOCAB = {char: i for i, char in enumerate(ascii_lowercase)}
+MAX_WORD_CHARS = 4
+PAIR_WIDTH = 2 * MAX_WORD_CHARS
 Pair = tuple[str, str, int]
 EXAMPLES: list[Pair] = [
     ("hug", "bug", 1),
-    ("bag", "hug", 0),
-    ("day", "play", 1),
-    ("love", "move", 0),
-    ("blue", "through", 1),
+    ("bog", "fog", 1),
+    ("blue", "shoe", 1),
+    ("cat", "dog", 0),
+    ("hug", "bog", 0),
+    ("cat", "bug", 0),
 ]
 
 
@@ -32,29 +34,31 @@ class RhymeBatch(TypedDict):
 def encode(word: str) -> list[int]:
     if not word or any(char not in VOCAB for char in word):
         raise ValueError("Expected a nonempty word containing only a-z")
+    if len(word) > MAX_WORD_CHARS:
+        raise ValueError(f"Words must be at most {MAX_WORD_CHARS} characters")
     return [VOCAB[char] for char in word]
 
 
 def collate_pairs(rows: list[Pair]) -> RhymeBatch:
     pairs = [(encode(left), encode(right)) for left, right, _ in rows]
-    width = max(len(left) + len(right) for left, right in pairs)
+    width = PAIR_WIDTH
     ids = torch.zeros((len(rows), width), dtype=torch.long)
     side = torch.zeros_like(ids)
     valid = torch.zeros_like(ids, dtype=torch.bool)
 
     for i, (left, right) in enumerate(pairs):
-        cut, end = len(left), len(left) + len(right)
-        ids[i, :end] = torch.tensor(left + right, dtype=torch.long)
-        side[i, cut:end] = 1  # 0 = first word; 1 = second word
-        valid[i, :end] = True
+        ids[i, :len(left)] = torch.tensor(left, dtype=torch.long)
+        ids[i, MAX_WORD_CHARS:MAX_WORD_CHARS + len(right)] = torch.tensor(right, dtype=torch.long)
+        side[i, MAX_WORD_CHARS:] = 1  # 0 = first word slot; 1 = second word slot
+        valid[i, :len(left)] = True
+        valid[i, MAX_WORD_CHARS:MAX_WORD_CHARS + len(right)] = True
 
     labels = torch.tensor([label for _, _, label in rows], dtype=torch.long)
     return {"ids": ids, "side": side, "valid": valid, "labels": labels}
 
 
 def main() -> None:
-    loader = DataLoader(EXAMPLES, batch_size=3, shuffle=False, collate_fn=collate_pairs)
-    batch = next(iter(loader))
+    batch = collate_pairs(EXAMPLES)
     for name, tensor in batch.items():
         print(f"{name} {tuple(tensor.shape)}:\n{tensor}")
 

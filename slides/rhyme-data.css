@@ -57,7 +57,14 @@
   font: 400 clamp(.72rem, 1.5vw, .9rem)/1.45 var(--mono);
 }
 
+.rhyme-repl { margin-top: .7rem; padding: .55rem .75rem; }
+.rhyme-repl .repl-entry + .repl-entry { margin-top: .3rem; padding-top: .3rem; border-top: 1px solid #527164; }
+.rhyme-repl pre { margin: 0; overflow: auto; font: 400 clamp(.66rem, 1.38vw, .88rem)/1.4 var(--mono); }
+.rhyme-repl pre + pre { color: var(--mint); }
+.rhyme-repl pre code { white-space: pre; }
+
 .rhyme-note { margin-top: .65rem; color: var(--muted); line-height: 1.4; }
+.embedding-weights-note { text-align: center; }
 .rhyme-note strong { color: var(--ink); }
 .rhyme-note code { font-size: .88em; overflow-wrap: anywhere; }
 
@@ -83,6 +90,8 @@
 .embedding-weights-table :is(th, td):last-child { width: auto; }
 .embedding-weights-table tr[data-active-step] :is(th, td) { color: var(--accent); background: #f7e5d9; }
 .rhyme-tensor th { width: clamp(4.35rem, 20%, 9rem); }
+.slot-table th { width: auto; text-align: center; }
+.slot-table th:first-child { width: clamp(5rem, 23%, 9rem); text-align: left; }
 .rhyme-tensor td { text-align: center; background: #e2eee4; }
 .rhyme-tensor td.second { background: #dce8f0; }
 .rhyme-tensor td.pad { color: var(--muted); background: #e2e1da; }
