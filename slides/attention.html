@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Self-attention · The forward pass</title>
+  <link rel="stylesheet" href="slides.css">
+  <link rel="stylesheet" href="attention.css">
+  <script src="deck.js" defer></script>
+</head>
+<body class="deck attention-deck">
+  <main aria-label="Self-attention: the forward pass">
+    <section class="slide" id="inputs" aria-labelledby="inputs-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Self-attention / Forward pass <span class="folio">01 / 05</span></p>
+        <h1 id="inputs-title">Start with <em>one vector per token</em></h1>
+        <div class="board attention-board">
+          <p class="board-label">The input <span>One head · No mask</span></p>
+          <div class="attention-layout">
+            <div class="input-diagram">
+              <ol class="token-sequence" aria-label="Token sequence" data-step="0" data-event="Read the three tokens in sequence">
+                <li>cats</li><li>chase</li><li data-step="1">mice</li>
+              </ol>
+              <p class="input-arrow" aria-hidden="true" data-step="1" data-reveal="1">↓</p>
+              <table class="matrix input-matrix" data-step="1" data-reveal="1">
+                <caption><strong>X</strong> <small>3 × 2 · Input vectors</small></caption>
+                <thead><tr><td></td><th scope="col">Feature 1</th><th scope="col">Feature 2</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">cats</th><td>1</td><td>0</td></tr>
+                  <tr><th scope="row">chase</th><td>0</td><td>1</td></tr>
+                  <tr data-step="1"><th scope="row">mice</th><td>1</td><td>1</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ol class="attention-steps">
+              <li data-step="0"><strong>Three tokens in order</strong><p>Each word is one token in this toy example.</p></li>
+              <li data-step="1" data-reveal="1" data-event="Stack one input vector per token">
+                <strong>Three rows, two features</strong><p>Row 3 is the input vector for “mice.” The columns are vector coordinates, not words. The numbers are made up; we start after embedding the tokens.</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="projections" aria-labelledby="projections-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Self-attention / Forward pass <span class="folio">02 / 05</span></p>
+        <h2 id="projections-title">Project <em>X</em> into <em>Q, K, and V</em></h2>
+        <div class="board attention-board">
+          <p class="board-label">Three learned projections <span>One shared input</span></p>
+          <div class="attention-layout">
+            <div class="projection-stack">
+              <div class="matrix-flow projection-flow" data-step="0 1" data-until="2" data-event="Start with the input and the query weights">
+                <table class="matrix">
+                  <caption><strong>X</strong> <small>3 × 2</small></caption>
+                  <tbody><tr><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td></tr><tr data-step="1"><td>1</td><td>1</td></tr></tbody>
+                </table>
+                <span class="matrix-op" aria-label="times">×</span>
+                <table class="matrix query" data-step="1">
+                  <caption><strong>W<sub>Q</sub></strong> <small>2 × 2</small></caption>
+                  <tbody><tr><td>2</td><td>0</td></tr><tr><td>0</td><td>1</td></tr></tbody>
+                </table>
+                <span class="matrix-op" aria-label="equals" data-reveal="1">=</span>
+                <table class="matrix query" data-step="1" data-reveal="1">
+                  <caption><strong>Q</strong> <small>3 × 2</small></caption>
+                  <tbody><tr><td>2</td><td>0</td></tr><tr><td>0</td><td>1</td></tr><tr data-step="1"><td>2</td><td>1</td></tr></tbody>
+                </table>
+              </div>
+              <div class="matrix-flow projection-flow" data-step="2" data-reveal="2" data-until="3">
+                <table class="matrix">
+                  <caption><strong>X</strong> <small>3 × 2</small></caption>
+                  <tbody><tr><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td></tr><tr data-step="2"><td>1</td><td>1</td></tr></tbody>
+                </table>
+                <span class="matrix-op" aria-label="times">×</span>
+                <table class="matrix key">
+                  <caption><strong>W<sub>K</sub></strong> <small>2 × 2</small></caption>
+                  <tbody><tr><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td></tr></tbody>
+                </table>
+                <span class="matrix-op" aria-label="equals">=</span>
+                <table class="matrix key" data-step="2">
+                  <caption><strong>K</strong> <small>3 × 2</small></caption>
+                  <tbody><tr><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td></tr><tr data-step="2"><td>1</td><td>1</td></tr></tbody>
+                </table>
+              </div>
+              <div class="matrix-flow projection-flow" data-step="3" data-reveal="3">
+                <table class="matrix">
+                  <caption><strong>X</strong> <small>3 × 2</small></caption>
+                  <tbody><tr><td>1</td><td>0</td></tr><tr><td>0</td><td>1</td></tr><tr data-step="3"><td>1</td><td>1</td></tr></tbody>
+                </table>
+                <span class="matrix-op" aria-label="times">×</span>
+                <table class="matrix value">
+                  <caption><strong>W<sub>V</sub></strong> <small>2 × 2</small></caption>
+                  <tbody><tr><td>1</td><td>2</td></tr><tr><td>2</td><td>0</td></tr></tbody>
+                </table>
+                <span class="matrix-op" aria-label="equals">=</span>
+                <table class="matrix value" data-step="3">
+                  <caption><strong>V</strong> <small>3 × 2</small></caption>
+                  <tbody><tr><td>1</td><td>2</td></tr><tr><td>2</td><td>0</td></tr><tr data-step="3"><td>3</td><td>2</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+            <ol class="attention-steps">
+              <li data-step="0"><strong>Same tokens, different weights</strong><p>The model learns three weight matrices during training. Here we use fixed toy weights and omit biases.</p></li>
+              <li class="query" data-step="1" data-reveal="1" data-event="Project queries with X times W Q"><strong>Q · What does each token look for?</strong><p><code>[1, 1] × W<sub>Q</sub> = [2, 1]</code> for “mice.”</p></li>
+              <li class="key" data-step="2" data-reveal="2" data-event="Project keys with X times W K"><strong>K · What can each token match on?</strong><p><code>K = XW<sub>K</sub></code> uses the same input rows.</p></li>
+              <li class="value" data-step="3" data-reveal="3" data-event="Project values with X times W V"><strong>V · What information can each token pass on?</strong><p><code>V = XW<sub>V</sub></code>. These are the vectors we’ll mix at the end.</p></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="scores" aria-labelledby="scores-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Self-attention / Forward pass <span class="folio">03 / 05</span></p>
+        <h2 id="scores-title">Score every <em>query–key pair</em></h2>
+        <div class="board attention-board">
+          <p class="board-label">Dot products <span>S = QKᵀ</span></p>
+          <div class="attention-layout">
+            <div class="matrix-flow" data-step="0" data-event="Transpose the key matrix so each token key is a column">
+              <table class="matrix query">
+                <caption><strong>Q</strong> <small>3 × 2</small></caption>
+                <tbody><tr data-step="1"><td>2</td><td>0</td></tr><tr><td>0</td><td>1</td></tr><tr><td>2</td><td>1</td></tr></tbody>
+              </table>
+              <span class="matrix-op" aria-label="times">×</span>
+              <table class="matrix key">
+                <caption><strong>Kᵀ</strong> <small>2 × 3</small></caption>
+                <tbody><tr><td>0</td><td data-step="1">1</td><td>1</td></tr><tr><td>1</td><td data-step="1">0</td><td>1</td></tr></tbody>
+              </table>
+              <span class="matrix-op" aria-label="equals">=</span>
+              <table class="matrix">
+                <caption><strong>S</strong> <small>3 × 3</small></caption>
+                <tbody>
+                  <tr><td data-step="2" data-reveal="2">0</td><td data-step="1" data-reveal="1">2</td><td data-step="2" data-reveal="2">2</td></tr>
+                  <tr data-step="2" data-reveal="2"><td>1</td><td>0</td><td>1</td></tr>
+                  <tr data-step="2" data-reveal="2"><td>1</td><td>2</td><td>3</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ol class="attention-steps">
+              <li data-step="0"><strong>One query per row, one key per column</strong><p>Transposing K turns its token rows into columns. Both axes of S follow the order “cats,” “chase,” “mice.”</p></li>
+              <li data-step="1" data-reveal="1" data-event="Compute the cats query against the chase key"><strong>“cats” scores “chase”</strong><p>Row 1, column 2: <code>2 × 1 + 0 × 0 = 2</code>.</p></li>
+              <li data-step="2" data-reveal="2" data-event="Repeat for all nine query and key pairs"><strong>Repeat for every pair</strong><p>Each row contains one token’s scores against all three keys.</p></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="attention-weights" aria-labelledby="weights-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Self-attention / Forward pass <span class="folio">04 / 05</span></p>
+        <h2 id="weights-title">Turn scores into <em>attention weights</em></h2>
+        <div class="board attention-board">
+          <p class="board-label">Scale, then normalize <span>A = softmax(S / √d<sub>k</sub>)</span></p>
+          <div class="attention-layout">
+            <div class="matrix-flow decimal-flow" data-step="0" data-event="Start with the raw scores">
+              <table class="matrix" data-step="1">
+                <caption><strong>S</strong> <small>Raw</small></caption>
+                <tbody><tr><td>0</td><td>2</td><td>2</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>2</td><td>3</td></tr></tbody>
+              </table>
+              <span class="matrix-op" aria-hidden="true" data-reveal="1">→</span>
+              <table class="matrix" data-step="1" data-reveal="1">
+                <caption><strong>S / √2</strong> <small>Scaled</small></caption>
+                <tbody><tr><td>0.000</td><td>1.414</td><td>1.414</td></tr><tr><td>0.707</td><td>0.000</td><td>0.707</td></tr><tr data-step="2"><td>0.707</td><td>1.414</td><td>2.121</td></tr></tbody>
+              </table>
+              <span class="matrix-op" aria-hidden="true" data-reveal="2">→</span>
+              <table class="matrix weights" data-step="2 3" data-reveal="2">
+                <caption><strong>A</strong> <small>Row softmax</small></caption>
+                <tbody>
+                  <tr data-step="3" data-reveal="3"><td>0.108</td><td>0.446</td><td>0.446</td></tr>
+                  <tr data-step="3" data-reveal="3"><td>0.401</td><td>0.198</td><td>0.401</td></tr>
+                  <tr data-step="2"><td>0.140</td><td>0.284</td><td>0.576</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ol class="attention-steps">
+              <li data-step="0"><strong>Scores aren’t weights yet</strong><p>The raw numbers can be negative and don’t have to sum to anything in particular.</p></li>
+              <li data-step="1" data-reveal="1" data-event="Divide all scores by the square root of the key width"><strong>Divide each score by √2</strong><p>The key width is <code>d<sub>k</sub> = 2</code>. Scaling keeps dot products from growing too large as keys get wider.</p></li>
+              <li data-step="2" data-reveal="2" data-event="Apply softmax to the mice row"><strong>Softmax one row at a time</strong><p>Exponentiate each scaled score and divide by the sum of the exponentials in that row. For “mice,” its own key gets the largest weight.</p></li>
+              <li data-step="3" data-reveal="3" data-event="Normalize the remaining rows"><strong>Each row sums to 1</strong><p>Numbers are displayed to three decimal places. The next step uses the unrounded weights.</p></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="output" aria-labelledby="output-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Self-attention / Forward pass <span class="folio">05 / 05</span></p>
+        <h2 id="output-title">Mix the <em>value vectors</em></h2>
+        <div class="board attention-board">
+          <p class="board-label">The output of one attention head <span>O = AV</span></p>
+          <div class="attention-layout">
+            <div class="matrix-flow decimal-flow" data-step="0" data-event="Pair the attention weights with the original value vectors">
+              <table class="matrix weights">
+                <caption><strong>A</strong> <small>3 × 3</small></caption>
+                <tbody><tr><td>0.108</td><td>0.446</td><td>0.446</td></tr><tr><td>0.401</td><td>0.198</td><td>0.401</td></tr><tr data-step="1"><td>0.140</td><td>0.284</td><td>0.576</td></tr></tbody>
+              </table>
+              <span class="matrix-op" aria-label="times">×</span>
+              <table class="matrix value" data-step="1">
+                <caption><strong>V</strong> <small>3 × 2</small></caption>
+                <tbody><tr><td>1</td><td>2</td></tr><tr><td>2</td><td>0</td></tr><tr><td>3</td><td>2</td></tr></tbody>
+              </table>
+              <span class="matrix-op" aria-label="equals">=</span>
+              <table class="matrix" data-step="2">
+                <caption><strong>O</strong> <small>3 × 2</small></caption>
+                <tbody>
+                  <tr data-step="2" data-reveal="2"><td>2.337</td><td>1.108</td></tr>
+                  <tr data-step="2" data-reveal="2"><td>2.000</td><td>1.604</td></tr>
+                  <tr data-step="1" data-reveal="1"><td>2.436</td><td>1.432</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ol class="attention-steps">
+              <li data-step="0"><strong>Use A to decide how much of V to take</strong><p>For each query token, pair its three weights with the values for “cats,” “chase,” and “mice.”</p></li>
+              <li data-step="1" data-reveal="1" data-event="Mix the three value vectors for mice"><strong>Build the output for “mice”</strong><p><code>0.140·[1, 2] + 0.284·[2, 0] + 0.576·[3, 2] ≈ [2.436, 1.432]</code></p></li>
+              <li data-step="2" data-reveal="2" data-event="Build one contextualized output vector per token"><strong>One new vector per token</strong><p>Each output row now includes information from other tokens as well as itself. That’s the forward pass for this head.</p></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
