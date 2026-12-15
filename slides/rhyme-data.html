@@ -12,7 +12,7 @@
   <main aria-label="Formulating a rhyme classifier">
     <section class="slide" id="task" aria-labelledby="task-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">01 / 15</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">01 / 18</span></p>
         <h1 id="task-title">Do these two words <em>rhyme?</em></h1>
         <div class="board rhyme-board">
           <p class="board-label">Binary classification <span>Two strings in · One label out</span></p>
@@ -33,7 +33,7 @@
 
     <section class="slide" id="vocabulary" aria-labelledby="vocabulary-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">02 / 15</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">02 / 18</span></p>
         <h2 id="vocabulary-title">Give each character <em>a fixed ID</em></h2>
         <div class="board rhyme-board">
           <p class="board-label">Vocabulary <span>26 legal entries · No special tokens</span></p>
@@ -56,7 +56,7 @@
 
     <section class="slide" id="vocabulary-code" aria-labelledby="vocabulary-code-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">03 / 15</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">03 / 18</span></p>
         <h2 id="vocabulary-code-title">Turn <em>“hug” into IDs</em> in Python</h2>
         <figure class="code-callouts">
           <figcaption>Build the vocabulary, then look up each letter</figcaption>
@@ -105,7 +105,7 @@ print(ids)  # [7, 20, 6]</code></pre>
 
     <section class="slide" id="embedding-init" aria-labelledby="embedding-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">04 / 15</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">04 / 18</span></p>
         <h2 id="embedding-title">An ID <em>selects a vector</em></h2>
         <div class="board rhyme-board">
           <p class="board-label">Two representations of <code>h</code> <span>Same ID: 7</span></p>
@@ -128,7 +128,7 @@ print(ids)  # [7, 20, 6]</code></pre>
 
     <section class="slide" id="embedding-weights" aria-labelledby="embedding-weights-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">05 / 15</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">05 / 18</span></p>
         <h2 id="embedding-weights-title">Random at first. <em>A lookup after that.</em></h2>
         <div class="board rhyme-board">
           <p class="board-label">Python REPL <span>26 rows × 8 coordinates</span></p>
@@ -154,7 +154,7 @@ print(ids)  # [7, 20, 6]</code></pre>
 
     <section class="slide" id="embedding-code" aria-labelledby="embedding-code-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">06 / 15</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">06 / 18</span></p>
         <h2 id="embedding-code-title">Look up <em>“hug” in PyTorch</em></h2>
         <figure class="code-callouts">
           <figcaption>Character IDs → trainable character vectors</figcaption>
@@ -197,7 +197,7 @@ char_embed = nn.Embedding(26, 8)</code></pre>
 
     <section class="slide" id="embedding-output" aria-labelledby="embedding-output-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">07 / 15</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">07 / 18</span></p>
         <h2 id="embedding-output-title">Inspect <em>each character vector</em></h2>
         <div class="board rhyme-board">
           <p class="board-label">Python REPL <span>Same illustrative lookup table as the previous slide</span></p>
@@ -225,23 +225,23 @@ char_embed = nn.Embedding(26, 8)</code></pre>
 
     <section class="slide" id="training-pairs" aria-labelledby="pairs-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">08 / 15</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">08 / 18</span></p>
         <h2 id="pairs-title">Each row is <em>two words and a label</em></h2>
         <div class="board rhyme-board">
-          <p class="board-label">Toy dataset <span>Store spelling inputs and sound-based labels</span></p>
+          <p class="board-label">A sample from the toy training set <span>44 hand-labeled pairs total</span></p>
           <table class="rhyme-table">
             <caption class="visually-hidden">Example labeled rhyme pairs</caption>
             <thead><tr><th scope="col">First word</th><th scope="col">Second word</th><th scope="col">Label</th></tr></thead>
             <tbody>
-              <tr data-step="0" data-event="Inspect six labeled training tuples"><td>hug</td><td>bug</td><td class="positive">1</td></tr>
+              <tr data-step="0" data-event="Inspect representative labeled training tuples"><td>hug</td><td>bug</td><td class="positive">1</td></tr>
               <tr><td>bog</td><td>fog</td><td class="positive">1</td></tr>
-              <tr><td>blue</td><td>shoe</td><td class="positive">1</td></tr>
+              <tr><td>sun</td><td>fun</td><td class="positive">1</td></tr>
               <tr data-step="1" data-reveal="1" data-event="Add hand-labeled non-rhyming pairs"><td>cat</td><td>dog</td><td class="negative">0</td></tr>
               <tr data-step="1" data-reveal="1"><td>hug</td><td>bog</td><td class="negative">0</td></tr>
               <tr data-step="1" data-reveal="1"><td>cat</td><td>bug</td><td class="negative">0</td></tr>
             </tbody>
           </table>
-          <p class="rhyme-note" data-step="1" data-reveal="1">Three positives, three negatives. These are hand-labeled by pronunciation, not generated by checking whether spellings share an ending.</p>
+          <p class="rhyme-note" data-step="1" data-reveal="1">The full set has 27 positives and 17 negatives. Words use up to four characters; labels come from pronunciation, not spelling overlap.</p>
           <p class="rhyme-note" data-step="2" data-reveal="2" data-event="Plan a split that tests on unseen words"><strong>Hold out whole words.</strong> Split the word list first, then form pairs within each split. Keep swapped pairs together: <code>(hug, bug)</code> and <code>(bug, hug)</code> have the same label.</p>
         </div>
       </div>
@@ -249,7 +249,7 @@ char_embed = nn.Embedding(26, 8)</code></pre>
 
     <section class="slide" id="batch-layout" aria-labelledby="batch-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">09 / 15</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">09 / 18</span></p>
         <h2 id="batch-title">Give each word <em>four character slots</em></h2>
         <div class="board rhyme-board">
           <p class="board-label">A batch of three pairs <span>Green: word 1 · Blue: word 2 · Gray: padding</span></p>
@@ -259,7 +259,7 @@ char_embed = nn.Embedding(26, 8)</code></pre>
             <tbody>
               <tr data-step="0" data-event="Pack each word into its own four-character slot"><th scope="row">hug / bug</th><td>7</td><td>20</td><td>6</td><td class="pad" data-step="1" data-reveal="1">0</td><td class="second">1</td><td class="second">20</td><td class="second">6</td><td class="pad" data-step="1" data-reveal="1">0</td></tr>
               <tr><th scope="row">cat / dog</th><td>2</td><td>0</td><td>19</td><td class="pad" data-step="1" data-reveal="1">0</td><td class="second">3</td><td class="second">14</td><td class="second">6</td><td class="pad" data-step="1" data-reveal="1">0</td></tr>
-              <tr><th scope="row">blue / shoe</th><td>1</td><td>11</td><td>20</td><td>4</td><td class="second">18</td><td class="second">7</td><td class="second">14</td><td class="second">4</td></tr>
+              <tr><th scope="row">sun / fun</th><td>18</td><td>20</td><td>13</td><td class="pad" data-step="1" data-reveal="1">0</td><td class="second">5</td><td class="second">20</td><td class="second">13</td><td class="pad" data-step="1" data-reveal="1">0</td></tr>
             </tbody>
           </table>
           <p class="rhyme-note" data-step="1" data-reveal="1" data-event="Pad each word inside its four-character slot">The zero after <code>hug</code> is padding in word 1’s fourth slot. Each shorter word is padded <em>inside its own slot</em>, so word 2 always starts at position 4. Next, add metadata to mark word boundaries and padding.</p>
@@ -269,7 +269,7 @@ char_embed = nn.Embedding(26, 8)</code></pre>
 
     <section class="slide" id="side-and-valid" aria-labelledby="side-valid-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">10 / 15</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">10 / 18</span></p>
         <h2 id="side-valid-title">Tell the model <em>what each slot means</em></h2>
         <div class="board rhyme-board">
           <p class="board-label">Metadata for <code>cat / dog</code> <span>Position 4 always starts word 2</span></p>
@@ -300,36 +300,37 @@ char_embed = nn.Embedding(26, 8)</code></pre>
 
     <section class="slide" id="pytorch-batch" aria-labelledby="pytorch-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">11 / 15</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Problem setup <span class="folio">11 / 18</span></p>
         <h2 id="pytorch-title">Hand-code <em>the training set</em></h2>
         <div class="board rhyme-board">
-          <p class="board-label">Write down the examples <span>Each tuple: word 1 · word 2 · rhyme label</span></p>
-          <div class="terminal rhyme-code" data-step="0" data-event="Hand-code six positive and negative rhyme examples">
-            <pre><code>EXAMPLES = [
-    ("hug",  "bug",  1),
-    ("bog",  "fog",  1),
-    ("blue", "shoe", 1),
-    ("cat",  "dog",  0),
-    ("hug",  "bog",  0),
-    ("cat",  "bug",  0),
-]</code></pre>
+          <p class="board-label">Hand-labeled pairs <span>Each tuple: word 1 · word 2 · rhyme label</span></p>
+          <div class="terminal rhyme-code" data-step="0" data-event="Inspect sample rows from the hand-coded rhyme dataset">
+            <p class="tag">Selected rows from <code>examples/rhyme_data.py</code></p>
+            <pre><code>("hug", "bug", 1)
+("bog", "fog", 1)
+("sun", "fun", 1)
+("cat", "dog", 0)
+("hug", "bog", 0)
+("cat", "bug", 0)
+... 38 more hand-labeled pairs</code></pre>
           </div>
           <div class="terminal rhyme-code" data-step="1" data-reveal="1" data-event="Convert the hand-written examples directly into the batch tensors">
             <pre><code>batch = collate_pairs(EXAMPLES)
-# ids, side, valid: (6, 8)
-# labels:            (6,)</code></pre>
+# 44 labeled pairs × 2 orders = 88 rows
+# ids, side, valid: (88, 8)
+# labels:            (88,)</code></pre>
           </div>
           <div class="rhyme-pairs">
             <div class="rhyme-card" data-step="1" data-reveal="1">
               <p class="tag">Inputs</p>
-              <p><code>ids</code> and <code>side</code>: <strong>6 × 8</strong>, integer<br><code>valid</code>: <strong>6 × 8</strong>, boolean</p>
+              <p><code>ids</code> and <code>side</code>: <strong>88 × 8</strong>, integer<br><code>valid</code>: <strong>88 × 8</strong>, boolean</p>
             </div>
             <div class="rhyme-card" data-step="1" data-reveal="1">
               <p class="tag">Targets</p>
-              <p><code>labels = [1, 1, 1, 0, 0, 0]</code><br><code>1</code> = rhymes; <code>0</code> = does not rhyme.</p>
+              <p>27 labels are <code>1</code> (rhyme); 17 are <code>0</code> (not a rhyme), each duplicated for reversed order.</p>
             </div>
           </div>
-          <p class="rhyme-note" data-step="2" data-reveal="2" data-event="Connect the hand-written examples to the model inputs">That’s the training set and input tensors—no <code>DataLoader</code>, model, or loss yet. The same six pairs can later teach a contrastive model by treating a rhyming pair as a positive match and non-rhyming pairs as negatives.</p>
+          <p class="rhyme-note" data-step="2" data-reveal="2" data-event="Connect the hand-written examples to the model inputs">That’s the training set and input tensors—no <code>DataLoader</code>, model, or loss yet. The same 44 pairs can later teach a contrastive model by treating a rhyming pair as a positive match and non-rhyming pairs as negatives.</p>
           <p class="rhyme-note">Run from the repository: <code>uv run --script examples/rhyme_data.py</code>. The repo’s <code>.python-version</code> matches its asdf <code>.tool-versions</code>; <code>uv</code> creates or reuses its cached environment automatically.</p>
         </div>
       </div>
@@ -337,7 +338,7 @@ char_embed = nn.Embedding(26, 8)</code></pre>
 
     <section class="slide" id="module-skeleton" aria-labelledby="module-skeleton-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Build a model <span class="folio">12 / 15</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Build a model <span class="folio">12 / 18</span></p>
         <h2 id="module-skeleton-title">Start with an <em><code>nn.Module</code></em></h2>
         <figure class="code-callouts">
           <figcaption>A model is a Python class with a forward pass</figcaption>
@@ -372,7 +373,7 @@ char_embed = nn.Embedding(26, 8)</code></pre>
 
     <section class="slide" id="autograd" aria-labelledby="autograd-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Build a model <span class="folio">13 / 15</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Build a model <span class="folio">13 / 18</span></p>
         <h2 id="autograd-title">PyTorch can trace <em>the forward computation</em></h2>
         <div class="board rhyme-board">
           <p class="board-label">Same model skeleton <span>Still no layers or predictions yet</span></p>
@@ -417,7 +418,7 @@ char_embed = nn.Embedding(26, 8)</code></pre>
 
     <section class="slide" id="embedding-layer" aria-labelledby="embedding-layer-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Build a model <span class="folio">14 / 15</span></p>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Build a model <span class="folio">14 / 18</span></p>
         <h2 id="embedding-layer-title">Give <em>each character</em> a vector</h2>
         <figure class="code-callouts">
           <figcaption>Put the embedding lookup inside the model</figcaption>
@@ -451,12 +452,12 @@ char_embed = nn.Embedding(26, 8)</code></pre>
             <div class="callout-code">
               <pre><code>model = RhymeModel()
 vectors = model(batch)
-# vectors.shape: (6, 8, 8)</code></pre>
+# vectors.shape: (88, 8, 8)</code></pre>
               <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="2" data-reveal="2"><use href="#rhyme-callout-loop"/></svg>
             </div>
             <div class="callout-note" data-step="2" data-reveal="2" data-event="Produce a batch of per-character embeddings">
               <span class="callout-number" aria-hidden="true">3</span>
-              <div><strong>IDs in, vectors out</strong><p>Six pairs × eight character slots × eight embedding features. This is not a rhyme prediction yet.</p></div>
+              <div><strong>IDs in, vectors out</strong><p>44 labeled pairs × 2 word orders × eight character slots × eight embedding features. This is not a rhyme prediction yet.</p></div>
             </div>
           </div>
         </figure>
@@ -464,12 +465,56 @@ vectors = model(batch)
       </div>
     </section>
 
+    <section class="slide" id="feature-prep" aria-labelledby="feature-prep-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Build a model <span class="folio">15 / 18</span></p>
+        <h2 id="feature-prep-title">Prepare embeddings <em>for the dense layers</em></h2>
+        <figure class="code-callouts">
+          <figcaption>Inside <code>forward</code> · B = 88 ordered examples during training</figcaption>
+          <div class="code-callout">
+            <div class="callout-code">
+              <pre><code>embeddings = self.char_embed(batch["ids"])
+# (B, 8 character slots, 8 features)</code></pre>
+              <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="0" data-reveal="0"><use href="#rhyme-callout-loop"/></svg>
+            </div>
+            <div class="callout-note" data-step="0" data-reveal="0" data-event="Look up character embeddings for every ordered training example">
+              <span class="callout-number" aria-hidden="true">1</span>
+              <div><strong>Look up one vector per slot</strong><p>Each ordered example has eight character positions, each represented by an 8D embedding.</p></div>
+            </div>
+          </div>
+          <div class="code-callout">
+            <div class="callout-code">
+              <pre><code>valid = batch["valid"].unsqueeze(-1)
+embeddings = embeddings * valid
+# padding slots become zero vectors</code></pre>
+              <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="1" data-reveal="1"><use href="#rhyme-callout-loop"/></svg>
+            </div>
+            <div class="callout-note" data-step="1" data-reveal="1" data-event="Expand the valid mask and zero out embeddings at padding positions">
+              <span class="callout-number" aria-hidden="true">2</span>
+              <div><strong>Ignore padded positions</strong><p><code>valid</code> starts as <code>(B, 8)</code>. <code>unsqueeze(-1)</code> makes it <code>(B, 8, 1)</code>, so it masks all eight features for a padding slot.</p></div>
+            </div>
+          </div>
+          <div class="code-callout">
+            <div class="callout-code">
+              <pre><code>features = embeddings.flatten(start_dim=1)
+# features.shape: (B, 64)</code></pre>
+              <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="2" data-reveal="2"><use href="#rhyme-callout-loop"/></svg>
+            </div>
+            <div class="callout-note" data-step="2" data-reveal="2" data-event="Flatten the two fixed word slots into one feature row">
+              <span class="callout-number" aria-hidden="true">3</span>
+              <div><strong>Turn a sequence into a row</strong><p>Eight slots × eight features = 64 values per ordered pair. Flattening keeps positions—and the word boundary—in order.</p></div>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
     <section class="slide" id="fully-connected" aria-labelledby="fully-connected-title">
       <div class="page">
-        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Build a model <span class="folio">15 / 15</span></p>
-        <h2 id="fully-connected-title">Add a small <em>fully connected head</em></h2>
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Build a model <span class="folio">16 / 18</span></p>
+        <h2 id="fully-connected-title">Create dense layers. <em>Connect them in forward.</em></h2>
         <figure class="code-callouts">
-          <figcaption>Character vectors → two rhyme-class scores</figcaption>
+          <figcaption>Two fully connected layers after feature preparation</figcaption>
           <div class="code-callout">
             <div class="callout-code">
               <pre><code>class RhymeModel(nn.Module):
@@ -480,9 +525,9 @@ vectors = model(batch)
         self.fc2 = nn.Linear(16, 2)</code></pre>
               <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="0" data-reveal="0"><use href="#rhyme-callout-loop"/></svg>
             </div>
-            <div class="callout-note" data-step="0" data-reveal="0" data-event="Add two fully connected layers after the character embedding">
+            <div class="callout-note" data-step="0" data-reveal="0" data-event="Create the first dense layer and the two-logit output layer">
               <span class="callout-number" aria-hidden="true">1</span>
-              <div><strong>Build a tiny MLP</strong><p>Eight character slots × eight embedding values = 64 inputs. The first linear layer maps 64 → 16; the last maps 16 → 2 classes.</p></div>
+              <div><strong>Create layers in <code>__init__</code></strong><p><code>PAIR_WIDTH × dim = 8 × 8 = 64</code> inputs go to 16 hidden units, then to two output units.</p></div>
             </div>
           </div>
           <div class="code-callout">
@@ -495,28 +540,104 @@ vectors = model(batch)
         hidden = torch.relu(self.fc1(features))
         logits = self.fc2(hidden)
         return logits</code></pre>
-              <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="1" data-reveal="1"><use href="#rhyme-callout-loop"/></svg>
+              <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="1" data-reveal="1">
+                <path d="M14 51 C96 50 201 52 283 51 C294 51 298 54 298 60 L298 89 C298 95 293 98 281 98 C198 97 102 99 15 98 C6 98 2 95 2 89 L2 60 C2 54 6 51 14 51Z" vector-effect="non-scaling-stroke"/>
+              </svg>
             </div>
-            <div class="callout-note" data-step="1" data-reveal="1" data-event="Mask padding, flatten character vectors, and pass them through the dense layers">
+            <div class="callout-note" data-step="1" data-reveal="1" data-event="Connect the prepared features through fc1, ReLU, and fc2">
               <span class="callout-number" aria-hidden="true">2</span>
-              <div><strong>Flatten positions into features</strong><p>Mask padded characters, then flatten the two fixed word slots. ReLU adds a nonlinear step between the dense layers.</p></div>
-            </div>
-          </div>
-          <div class="code-callout">
-            <div class="callout-code">
-              <pre><code>logits = model(batch)
-# logits.shape: (6, 2)
-# class 0: not rhyme · class 1: rhyme</code></pre>
-              <svg class="callout-outline" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true" data-step="2" data-reveal="2"><use href="#rhyme-callout-loop"/></svg>
-            </div>
-            <div class="callout-note" data-step="2" data-reveal="2" data-event="Read the two unnormalized class scores for each word pair">
-              <span class="callout-number" aria-hidden="true">3</span>
-              <div><strong>Return two logits per pair</strong><p>Each row has a score for “not rhyme” and “rhyme.” These are raw logits—not probabilities. We’ll add the loss later.</p></div>
+                <div><strong>Focus: <code>features</code> through <code>return logits</code></strong><p>The earlier lines prepare the embeddings. These lines flatten to 64 values, compute 16 hidden activations through <code>fc1</code> and ReLU, then produce two raw class logits through <code>fc2</code> (shape <code>88 × 2</code>).</p></div>
             </div>
           </div>
         </figure>
-        <p class="rhyme-note">This baseline has no attention: its dense layers see each fixed character position. The word boundary is implicit in the first four versus last four slots.</p>
-        <p class="rhyme-note">Try it: <code>uv run --script examples/rhyme_data.py --train</code>, then <code>uv run --script examples/rhyme_data.py --predict run,bun</code>. The runnable demo uses <code>CrossEntropyLoss</code>; we’ll unpack that next. With only six toy examples, unseen-word predictions are demonstrations, not reliable judgments.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="network-diagram" aria-labelledby="network-diagram-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Build a model <span class="folio">17 / 18</span></p>
+        <h2 id="network-diagram-title">Picture a <em>fully connected network</em></h2>
+        <div class="board rhyme-board network-board">
+          <p class="board-label">One ordered word pair <span>Sketch: representative units, not all 64 / 16 nodes</span></p>
+          <figure class="network-figure" aria-labelledby="network-caption">
+            <figcaption id="network-caption" class="network-headings">
+              <strong>Input features · 64</strong>
+              <strong>Hidden units · 16</strong>
+              <strong>Output logits · 2</strong>
+            </figcaption>
+            <div class="network-stage" role="img" aria-label="Each of 64 input features connects to all 16 hidden units; each hidden unit connects to both output logits, not rhyme and rhyme.">
+              <svg class="network-wires" viewBox="0 0 800 240" preserveAspectRatio="none" aria-hidden="true">
+                <g class="network-wire-group">
+                  <path d="M133 40 L400 40 M133 40 L400 100 M133 40 L400 160 M133 40 L400 220
+                           M133 100 L400 40 M133 100 L400 100 M133 100 L400 160 M133 100 L400 220
+                           M133 160 L400 40 M133 160 L400 100 M133 160 L400 160 M133 160 L400 220
+                           M133 220 L400 40 M133 220 L400 100 M133 220 L400 160 M133 220 L400 220
+                           M400 40 L667 80 M400 40 L667 160
+                           M400 100 L667 80 M400 100 L667 160
+                           M400 160 L667 80 M400 160 L667 160
+                           M400 220 L667 80 M400 220 L667 160"/>
+                </g>
+              </svg>
+              <div class="network-layer">
+                <span class="network-node">f₀</span><span class="network-node">f₁</span><span class="network-node">⋮</span><span class="network-node">f₆₃</span>
+              </div>
+              <div class="network-layer">
+                <span class="network-node hidden-unit">h₀</span><span class="network-node hidden-unit">h₁</span><span class="network-node hidden-unit">⋮</span><span class="network-node hidden-unit">h₁₅</span>
+              </div>
+              <div class="network-layer output-layer">
+                <span class="network-node output-unit">class 0</span><span class="network-node output-unit">class 1</span>
+              </div>
+            </div>
+          </figure>
+          <p class="rhyme-note">Every input feature connects to every hidden unit. Every hidden unit connects to both output logits. The learned weights decide how strongly each connection matters.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" id="forward-matrix" aria-labelledby="forward-matrix-title">
+      <div class="page">
+        <p class="eyebrow"><span class="dot"></span> Rhyme classifier / Build a model <span class="folio">18 / 18</span></p>
+        <h2 id="forward-matrix-title"><em>F × W₁ᵀ</em> feeds the hidden layer</h2>
+        <div class="board rhyme-board">
+          <p class="board-label">One ordered pair · First dense layer only <span>Hidden activations shown vertically at right</span></p>
+          <div class="fc-math-board">
+            <div class="fc-product-row">
+              <figure class="fc-matrix-card" data-step="0" data-event="Show the 64 flattened embedding features as a row matrix">
+                <figcaption><strong>F</strong> · 1 × 64</figcaption>
+                <table class="fc-matrix fc-vector-matrix">
+                  <caption class="visually-hidden">Excerpt of the 1 by 64 flattened embedding row</caption>
+                  <tbody><tr><td>w₀₀</td><td>w₀₁</td><td>…</td><td>w₀₇</td><td>w₁₀</td><td>w₁₁</td><td>…</td><td>w₆₇</td><td>w₇₀</td><td>…</td><td>w₇₇</td></tr></tbody>
+                </table>
+              </figure>
+              <span class="fc-times" aria-hidden="true" data-step="1" data-reveal="1">×</span>
+              <figure class="fc-matrix-card fc-weight-card" data-step="1" data-reveal="1" data-event="Reveal the 64 by 16 transposed first-layer weight matrix">
+                <figcaption><strong>W₁ᵀ</strong> · 64 × 16 · excerpt</figcaption>
+                <table class="fc-matrix fc-weight-matrix">
+                  <caption class="visually-hidden">Excerpt of the 64 by 16 transposed first-layer weight matrix</caption>
+                  <thead><tr><th scope="col">feature</th><th scope="col">h₀</th><th scope="col">h₁</th><th scope="col">…</th><th scope="col">h₁₅</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">f₀</th><td>a₀₀</td><td>a₀₁</td><td>…</td><td>a₀,₁₅</td></tr>
+                    <tr><th scope="row">⋮</th><td>⋮</td><td>⋮</td><td>⋱</td><td>⋮</td></tr>
+                    <tr><th scope="row">f₆₃</th><td>a₆₃,₀</td><td>a₆₃,₁</td><td>…</td><td>a₆₃,₁₅</td></tr>
+                  </tbody>
+                </table>
+              </figure>
+              <div class="fc-post-op" data-step="2" data-reveal="2">
+                <span>+ b₁</span>
+                <strong>ReLU</strong>
+                <span aria-hidden="true">→</span>
+              </div>
+              <figure class="fc-matrix-card fc-output-card" data-step="2" data-reveal="2" data-event="Apply ReLU and show the 16 hidden activations vertically">
+                <figcaption><strong>h</strong> · 16 values</figcaption>
+                <table class="fc-matrix fc-hidden-vector">
+                  <caption class="visually-hidden">A vertical excerpt of the 16 hidden activations after ReLU</caption>
+                  <tbody><tr><td>h₀</td></tr><tr><td>h₁</td></tr><tr><td>⋮</td></tr><tr><td>h₁₅</td></tr></tbody>
+                </table>
+              </figure>
+            </div>
+            <p class="fc-shape-note" data-step="2" data-reveal="2" data-event="Show the dimensions of the dense-layer multiplication"><code>z = F × W₁ᵀ + b₁</code> · 1 × 16; <code>h = ReLU(z)</code>.</p>
+          </div>
+        </div>
       </div>
     </section>
   </main>
