@@ -19,10 +19,44 @@ Pair = tuple[str, str, int]
 EXAMPLES: list[Pair] = [
     ("hug", "bug", 1),
     ("bog", "fog", 1),
-    ("blue", "shoe", 1),
+    ("sun", "fun", 1),
+    ("cat", "hat", 1),
+    ("day", "say", 1),
+    ("red", "bed", 1),
+    ("man", "can", 1),
+    ("pin", "bin", 1),
+    ("top", "hop", 1),
+    ("hen", "ten", 1),
+    ("dig", "pig", 1),
+    ("car", "bar", 1),
+    ("sky", "why", 1),
     ("cat", "dog", 0),
     ("hug", "bog", 0),
     ("cat", "bug", 0),
+    ("sun", "cat", 0),
+    ("red", "dog", 0),
+    ("man", "pin", 0),
+    ("top", "ten", 0),
+    ("car", "cat", 0),
+    ("sky", "cat", 0),
+    ("bee", "bed", 0),
+    ("hot", "hut", 0),
+    ("day", "dog", 0),
+    ("pig", "bug", 0),
+    ('glue', 'blue', 1),
+    ('glue', 'shoe', 1),
+    ('glue', 'true', 1),
+    ('glue', 'clue', 1),
+    ('glue', 'flew', 1),
+    ('glue', 'stew', 1),
+    ('glue', 'grew', 1),
+    ('glue', 'new', 1),
+    ('glue', 'chew', 1),
+    ('glue', 'view', 1),
+    ('glue', 'knew', 1),
+    ('glue', 'dew', 1),
+    ('glue', 'few', 1),
+    ('glue', 'pew', 1),
 ]
 DEFAULT_CHECKPOINT = Path(__file__).with_name("rhyme_model.pt")
 
@@ -62,18 +96,28 @@ def encode(word: str) -> list[int]:
 def collate_pairs(rows: list[Pair]) -> RhymeBatch:
     pairs = [(encode(left), encode(right)) for left, right, _ in rows]
     width = PAIR_WIDTH
-    ids = torch.zeros((len(rows), width), dtype=torch.long)
+    ids = torch.zeros((2*len(rows), width), dtype=torch.long)
     side = torch.zeros_like(ids)
     valid = torch.zeros_like(ids, dtype=torch.bool)
 
-    for i, (left, right) in enumerate(pairs):
-        ids[i, :len(left)] = torch.tensor(left, dtype=torch.long)
-        ids[i, MAX_WORD_CHARS:MAX_WORD_CHARS + len(right)] = torch.tensor(right, dtype=torch.long)
-        side[i, MAX_WORD_CHARS:] = 1  # 0 = first word slot; 1 = second word slot
-        valid[i, :len(left)] = True
-        valid[i, MAX_WORD_CHARS:MAX_WORD_CHARS + len(right)] = True
+    def concat(idx, left, right):
+        ids[idx, :len(left)] = torch.tensor(left, dtype=torch.long)
+        ids[idx, MAX_WORD_CHARS:MAX_WORD_CHARS + len(right)] = torch.tensor(right, dtype=torch.long)
+        side[idx, MAX_WORD_CHARS:] = 1  # 0 = first word slot; 1 = second word slot
+        valid[idx, :len(left)] = True
+        valid[idx, MAX_WORD_CHARS:MAX_WORD_CHARS + len(right)] = True
 
-    labels = torch.tensor([label for _, _, label in rows], dtype=torch.long)
+    for i, (left, right) in enumerate(pairs):
+        idx = 2 * i
+        concat(idx, left, right)
+        concat(idx + 1, right, left)
+
+    labels = []
+    for _, _, label in rows:
+        labels.extend([label, label])  # duplicate for both orderings
+
+    labels = torch.tensor(labels, dtype=torch.long)
+
     return {"ids": ids, "side": side, "valid": valid, "labels": labels}
 
 
@@ -114,6 +158,10 @@ def predict(pair: str, checkpoint: Path) -> None:
 
     left, right = (word.strip() for word in words)
     batch = collate_pairs([(left, right, 0)])
+    batch['ids'] = batch['ids'][:1]
+    batch['side'] = batch['side'][:1]
+    batch['valid'] = batch['valid'][:1]
+    batch['labels'] = batch['labels'][:1]
     model = RhymeModel()
     model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
     model.eval()
