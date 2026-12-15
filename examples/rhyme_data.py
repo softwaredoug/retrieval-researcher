@@ -4,6 +4,8 @@
 # ///
 """Form a character-level rhyme batch: uv run --script examples/rhyme_data.py."""
 
+import argparse
+from pathlib import Path
 from string import ascii_lowercase
 from typing import TypedDict
 
@@ -22,6 +24,7 @@ EXAMPLES: list[Pair] = [
     ("hug", "bog", 0),
     ("cat", "bug", 0),
 ]
+DEFAULT_CHECKPOINT = Path(__file__).with_name("rhyme_model.pt")
 
 
 class RhymeBatch(TypedDict):
@@ -35,11 +38,17 @@ class RhymeModel(nn.Module):
     def __init__(self, dim: int = 8) -> None:
         super().__init__()
         self.char_embed = nn.Embedding(len(VOCAB), dim)
+        self.fc1 = nn.Linear(PAIR_WIDTH * dim, 16)
+        self.fc2 = nn.Linear(16, 2)
 
     def forward(self, batch: RhymeBatch) -> Tensor:
-        character_ids = batch["ids"]
-        vectors = self.char_embed(character_ids)
-        return vectors
+        embeddings = self.char_embed(batch["ids"])
+        valid = batch["valid"].unsqueeze(-1)
+        embeddings = embeddings * valid
+        features = embeddings.flatten(start_dim=1)
+        hidden = torch.relu(self.fc1(features))
+        logits = self.fc2(hidden)
+        return logits
 
 
 def encode(word: str) -> list[int]:
@@ -68,16 +77,73 @@ def collate_pairs(rows: list[Pair]) -> RhymeBatch:
     return {"ids": ids, "side": side, "valid": valid, "labels": labels}
 
 
-def main() -> None:
-    batch = collate_pairs(EXAMPLES)
-    for name, tensor in batch.items():
-        print(f"{name} {tuple(tensor.shape)}:\n{tensor}")
+def train(checkpoint: Path, epochs: int) -> None:
+    if epochs < 1:
+        raise ValueError("--epochs must be at least 1")
 
-    # The lookup is part of the model; ids from collation go into forward().
+    torch.manual_seed(7)
+    batch = collate_pairs(EXAMPLES)
     model = RhymeModel()
-    x = model(batch)
-    print("Character lookup output:", tuple(x.shape))
-    print("Transformer src_key_padding_mask:\n", ~batch["valid"])
+    loss_fn = nn.CrossEntropyLoss()
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.03)
+
+    model.train()
+    for _ in range(epochs):
+        optimizer.zero_grad()
+        logits = model(batch)
+        loss = loss_fn(logits, batch["labels"])
+        loss.backward()
+        optimizer.step()
+
+    checkpoint.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(model.state_dict(), checkpoint)
+    print(f"Trained on {len(EXAMPLES)} hand-labeled pairs for {epochs} epochs.")
+    print(f"Final training loss: {loss.item():.3f}")
+    print(f"Saved model to {checkpoint}")
+
+
+def predict(pair: str, checkpoint: Path) -> None:
+    if not checkpoint.is_file():
+        raise FileNotFoundError(
+            f"No trained model at {checkpoint}. Run with --train first."
+        )
+
+    words = pair.split(",")
+    if len(words) != 2:
+        raise ValueError("Pass exactly two comma-separated words, e.g. run,bun")
+
+    left, right = (word.strip() for word in words)
+    batch = collate_pairs([(left, right, 0)])
+    model = RhymeModel()
+    model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
+    model.eval()
+
+    with torch.inference_mode():
+        logits = model(batch)
+        predicted = int(logits.argmax(dim=1).item())
+
+    answer = "rhyme" if predicted == 1 else "does not rhyme"
+    print(f"{left}, {right} → {answer} (class {predicted})")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Train or query the toy rhyme model.")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--train", action="store_true", help="train on the hand-coded examples")
+    mode.add_argument("--predict", metavar="WORD1,WORD2", help="predict a pair, e.g. run,bun")
+    parser.add_argument("--epochs", type=int, default=300, help="training epochs (default: 300)")
+    parser.add_argument(
+        "--checkpoint",
+        type=Path,
+        default=DEFAULT_CHECKPOINT,
+        help=f"model weights path (default: {DEFAULT_CHECKPOINT})",
+    )
+    args = parser.parse_args()
+
+    if args.train:
+        train(args.checkpoint, args.epochs)
+    else:
+        predict(args.predict, args.checkpoint)
 
 
 if __name__ == "__main__":
